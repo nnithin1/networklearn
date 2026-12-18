@@ -187,15 +187,43 @@
     main.innerHTML = `
       <div class="content-container">
         <section class="hero-banner">
-          <div class="hero-eyebrow">Interactive Networking &amp; Internet Engineering University</div>
-          <h1>Master Computer Networking, the Internet &amp; Enterprise Architecture</h1>
-          <p>Zero walls of dry text. Learn through animated packet flows, live switching &amp; routing labs, binary subnet visualizers, real-world architectures, and progressive CCNA/CCNP-grade assessments.</p>
+          <div class="hero-eyebrow">Self-Paced Networking &amp; Internet University</div>
+          <h1>Understand How Networks &amp; the Internet Actually Work</h1>
+          <p>Start from absolute zero with plain-English analogies and everyday home examples, then progress step by step into interactive packet animations, IP addressing, routing, cloud networking, and real-world troubleshooting.</p>
           <div class="hero-actions">
-            <button class="btn btn-primary" id="hero-continue">${done > 0 ? "Continue Learning" : "Start Module 1: Intro to Networking"}</button>
-            <button class="btn btn-secondary" id="hero-web-journey">Launch Website Journey Simulator</button>
-            <button class="btn btn-secondary" id="hero-labs">Open All 14 Interactive Labs</button>
+            <button class="btn btn-primary" id="hero-continue">${done > 0 ? "Continue Learning" : "Start From Zero: Module 1"}</button>
+            <button class="btn btn-secondary" id="hero-web-journey">Watch How a Website Loads</button>
+            <button class="btn btn-secondary" id="hero-labs">Explore All ${Object.keys(NP.Labs).length} Interactive Labs</button>
           </div>
         </section>
+
+        <h2 style="margin:0 0 12px;">Where Should You Start?</h2>
+        <div class="paths-grid" style="margin-bottom:24px;">
+          <div class="stat-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+            <div>
+              <div class="path-tag" style="color:var(--emerald-400)">New to Networking</div>
+              <div style="font-weight:700;font-size:1rem;margin:4px 0;">1. Start at Module 1 (No Prior Knowledge)</div>
+              <div style="font-size:0.85rem;color:var(--text-secondary);">Learn what a network is, how Wi-Fi and cables work, and what routers and switches do in plain English.</div>
+            </div>
+            <button class="btn btn-primary btn-sm open-sec-btn" data-mod="s1-m1">Begin Module 1</button>
+          </div>
+          <div class="stat-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+            <div>
+              <div class="path-tag" style="color:var(--cyan-400)">Visual &amp; Curious Learner</div>
+              <div style="font-weight:700;font-size:1rem;margin:4px 0;">2. Watch a Website Travel the Globe</div>
+              <div style="font-size:0.85rem;color:var(--text-secondary);">Press Play to follow a click from your laptop through Wi-Fi, your ISP, and undersea cables to a web server.</div>
+            </div>
+            <button class="btn btn-secondary btn-sm launch-lab-btn" data-lab="website_journey">Watch Website Journey</button>
+          </div>
+          <div class="stat-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+            <div>
+              <div class="path-tag" style="color:var(--purple-400)">IT Support / Cert Prep</div>
+              <div style="font-weight:700;font-size:1rem;margin:4px 0;">3. Practice Subnetting, Routing &amp; CLI</div>
+              <div style="font-size:0.85rem;color:var(--text-secondary);">Jump straight into interactive CCNA/CCNP calculators, switch VLAN labs, and troubleshooting tickets.</div>
+            </div>
+            <button class="btn btn-secondary btn-sm launch-lab-btn" data-lab="subnet_calc">Open Subnetting Lab</button>
+          </div>
+        </div>
 
         <div class="stats-grid">
           <div class="stat-card">
@@ -250,7 +278,7 @@
 
         <h2 style="margin:0 0 14px;">Featured Interactive Simulators</h2>
         <div class="paths-grid">
-          ${["website_journey", "osi_explorer", "switch_mac_vlan", "subnet_calc", "routing_lpm", "noc_troubleshoot"].map((lid) => {
+          ${["home_office_intro", "website_journey", "osi_explorer", "switch_mac_vlan", "subnet_calc", "noc_troubleshoot"].map((lid) => {
             const lab = NP.Labs[lid];
             return `
               <div class="stat-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
@@ -358,6 +386,19 @@
                 <div>${esc(c.commonMistakes)}</div>
               </div>
             </div>
+            ${c.theory ? `
+              <div class="theory-prose">
+                ${(Array.isArray(c.theory) ? c.theory : [c.theory]).map((p) => `<p>${esc(p)}</p>`).join("")}
+              </div>
+            ` : ""}
+            ${c.subTopics && c.subTopics.length ? `
+              <div class="subtopic-panel" data-sub-ci="${ci}">
+                <div class="subtopic-tabs">
+                  ${c.subTopics.map((st, si) => `<button type="button" class="subtopic-tab ${si === 0 ? "active" : ""}" data-ci="${ci}" data-si="${si}">${esc(st.name)}</button>`).join("")}
+                </div>
+                <div class="subtopic-body" id="subtopic-body-${ci}"></div>
+              </div>
+            ` : ""}
             ${c.headerFields ? `
               <div style="margin-top:14px;">
                 <div class="cli-label">Protocol Header Layout (Click any field to inspect)</div>
@@ -436,6 +477,36 @@
         btn.classList.add("active");
         const box = main.querySelector(`#hdr-detail-${ci}`);
         if (box) box.innerHTML = `<strong>${esc(hf.name)} (${esc(hf.size)}):</strong> ${esc(hf.detail)}`;
+      });
+    });
+
+    // Interactive sub-topic tabs inside dense modules
+    function renderSubTopicBody(ci, si) {
+      const c = mod.concepts[ci];
+      const st = c && c.subTopics && c.subTopics[si];
+      const box = main.querySelector(`#subtopic-body-${ci}`);
+      if (!st || !box) return;
+      box.innerHTML = `
+        <h4>${esc(st.name)}</h4>
+        ${(Array.isArray(st.theory) ? st.theory : [st.theory]).map((p) => `<p style="margin:0 0 8px;">${esc(p)}</p>`).join("")}
+        <div class="subtopic-meta-grid">
+          ${st.analogy ? `<div class="callout analogy"><div class="callout-label">Analogy</div><div>${esc(st.analogy)}</div></div>` : ""}
+          ${st.example ? `<div class="callout realworld"><div class="callout-label">Real-World Example</div><div>${esc(st.example)}</div></div>` : ""}
+          ${st.exercise ? `<div class="callout tech"><div class="callout-label">Quick Check / Exercise</div><div>${esc(st.exercise)}</div></div>` : ""}
+          ${st.troubleshoot ? `<div class="callout warn"><div class="callout-label">Troubleshooting</div><div>${esc(st.troubleshoot)}</div></div>` : ""}
+        </div>
+      `;
+    }
+    mod.concepts.forEach((c, ci) => {
+      if (c.subTopics && c.subTopics.length) renderSubTopicBody(ci, 0);
+    });
+    main.querySelectorAll(".subtopic-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ci = parseInt(btn.getAttribute("data-ci"), 10);
+        const si = parseInt(btn.getAttribute("data-si"), 10);
+        main.querySelectorAll(`.subtopic-tab[data-ci="${ci}"]`).forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderSubTopicBody(ci, si);
       });
     });
 

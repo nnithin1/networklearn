@@ -99,6 +99,80 @@ window.NetPortal.Modules.push(
         how: "**RADIUS** bundles Authentication + Authorization into one `Access-Accept` reply and only encrypts the password attribute (ideal for 802.1X Wi-Fi/NAC/VPN). **TACACS+** uses TCP 49, encrypts the *entire* packet body, and separates Authentication, Authorization (per-CLI-command approval!), and Accounting (ideal for network admin CLI access).",
         realWorld: "Syslog severities 0-7: `0 Emergency, 1 Alert, 2 Critical, 3 Error, 4 Warning, 5 Notice, 6 Informational, 7 Debug`. Send level 4-5 to SIEM; never leave `7 Debug` running on production routers!",
         commonMistakes: "Leaving SNMPv2c `public`/`private` community strings enabled in production - attackers can read full routing/ARP tables or overwrite configs!",
+        subTopics: [
+          {
+            name: "ARP",
+            theory: [
+              "Purpose: Resolves a known IPv4 address on the local LAN into an unknown 48-bit MAC address.",
+              "Flow: Host A broadcasts `Who has 10.10.10.1?` (`FF:FF:FF:FF:FF:FF`); only `10.10.10.1` replies unicast with its MAC. Cached in `arp -a`."
+            ],
+            troubleshoot: "ARP poisoning/spoofing can hijack local LAN gateways; mitigate with Dynamic ARP Inspection (DAI)."
+          },
+          {
+            name: "DHCP",
+            theory: [
+              "Purpose: Automatically assigns IPv4 address, Subnet Mask, Default Gateway, and DNS servers (UDP 67 server / 68 client).",
+              "Flow: DORA (Discover -> Offer -> Request -> Acknowledge). Cross-VLAN requests use a DHCP Relay (`ip helper-address`)."
+            ],
+            troubleshoot: "If Windows shows `169.254.x.x`, check access port VLAN, DHCP pool exhaustion, or missing relay agent."
+          },
+          {
+            name: "DNS",
+            theory: [
+              "Purpose: Translates human domain names (`www.example.com`) into IP addresses and mail/service records (UDP/TCP 53, DoT 853, DoH 443).",
+              "Flow: Stub Resolver -> Recursive Resolver -> Root (`.`) -> TLD (`.com`) -> Authoritative NS."
+            ],
+            troubleshoot: "Test with `Resolve-DnsName` or `nslookup`; distinguish `NXDOMAIN` (doesn't exist) from `SERVFAIL` (server error)."
+          },
+          {
+            name: "HTTP / HTTPS / TLS",
+            theory: [
+              "Purpose: Web and REST API request/response delivery (HTTP TCP 80; HTTPS TCP 443; HTTP/3 QUIC UDP 443).",
+              "How it works: HTTPS establishes TCP + TLS 1.3 handshake (ECDHE key exchange + X.509 certificate verification) before sending encrypted HTTP methods (`GET`, `POST`, `PUT`, `DELETE`)."
+            ],
+            troubleshoot: "Check TLS cert expiration/SAN mismatch (`ERR_CERT_COMMON_NAME_INVALID`) and HTTP 4xx vs 5xx status codes."
+          },
+          {
+            name: "SSH / Telnet & FTP / SFTP",
+            theory: [
+              "SSH (TCP 22) and SFTP (TCP 22) provide encrypted remote CLI management and file transfer. Telnet (TCP 23) and FTP (TCP 20/21) send usernames, passwords, and data in cleartext.",
+              "Active FTP opens a reverse server-to-client data connection from port 20 (often blocked by NAT); Passive FTP and SFTP keep connections client-initiated."
+            ],
+            troubleshoot: "Disable Telnet and plain FTP everywhere; verify firewall permits TCP 22 to jump hosts only."
+          },
+          {
+            name: "SMTP / POP3 / IMAP",
+            theory: [
+              "SMTP (TCP 25 relay, 587 STARTTLS submission) sends outgoing email between clients and mail servers (using DNS MX records).",
+              "IMAP (TCP 143 / 993 TLS) syncs folders across devices while keeping mail on the server; POP3 (TCP 110 / 995 TLS) downloads mail to one device."
+            ],
+            troubleshoot: "Verify MX, SPF, DKIM, and DMARC TXT DNS records if sent corporate emails land in spam."
+          },
+          {
+            name: "ICMP & NTP",
+            theory: [
+              "ICMP (IP Protocol 1, no ports) delivers diagnostic and error messages (`ping` Echo Request/Reply, `tracert` Time Exceeded, PMTUD Frag Needed).",
+              "NTP (UDP 123) synchronizes device clocks across Stratum 0-15 so TLS certificates, Kerberos auth, and Syslog timestamps match accurately."
+            ],
+            troubleshoot: "Run `w32tm /query /status` on Windows to verify NTP sync source and clock offset."
+          },
+          {
+            name: "SNMP & Syslog",
+            theory: [
+              "SNMP (UDP 161 polling, 162 traps) collects interface counters, CPU, and hardware health; always use SNMPv3 (`authPriv` AES+SHA).",
+              "Syslog (UDP 514, TLS 6514) streams real-time event logs (link up/down, login failures, ACL drops) to a central SIEM."
+            ],
+            troubleshoot: "Verify UDP 514/161 ACLs and matching SNMPv3 credentials or community ACLs."
+          },
+          {
+            name: "LDAP, RADIUS & TACACS+",
+            theory: [
+              "LDAP/LDAPS (TCP 389/636) queries directory trees (Active Directory `cn=...,ou=...,dc=...`).",
+              "RADIUS (UDP 1812/1813) handles 802.1X Wi-Fi/VPN access (encrypts password only). TACACS+ (TCP 49) encrypts the full packet and authorizes individual CLI commands for switch/router admins."
+            ],
+            troubleshoot: "Check shared secret mismatch between switch/AP and RADIUS/TACACS+ server if every login fails."
+          }
+        ],
         techDeepDive: [
           { label: "Email Flow (MSA -> MTA -> MDA) & Anti-Spoofing", detail: "Client submits via SMTP/587 (MSA) -> Sender MTA queries recipient domain MX record -> delivers via SMTP/25 to recipient MTA -> MDA stores in mailbox for IMAP/POP3. SPF (TXT IP allowlist), DKIM (cryptographic signature), and DMARC prevent domain spoofing." },
           { label: "LDAP Directory Tree & Distinguished Names", detail: "LDAP organizes users/groups hierarchically using Distinguished Names (e.g., `cn=Alice,ou=Engineering,dc=corp,dc=local`), supporting Bind, Search, and Modify over TCP 389 or TLS 636." }
@@ -231,6 +305,9 @@ window.NetPortal.Modules.push(
         how: "Clients decide WHEN to roam (often around `-70 dBm`). **802.11k** supplies a Neighbor Report list so the client skips scanning all 25 channels; **802.11v** lets the AP hint better neighbors; **802.11r (Fast BSS Transition)** caches the Pairwise Master Key (PMK) across APs so roaming skips full 802.1X/RADIUS roundtrips (`<50 ms`!). **WPA3-SAE (Dragonfly)** prevents offline GPU dictionary cracking of captured 4-way handshakes and enforces Protected Management Frames (PMF/802.11w) against deauth spoofing.",
         realWorld: "Disable legacy `802.11b` rates (1, 2, 5.5, 11 Mbps) on enterprise SSIDs so slow beacons don't hog airtime.",
         commonMistakes: "Broadcasting 6+ SSIDs on every AP: management beacons at lowest basic rates eat >25% of channel airtime before a single user packet is sent!",
+        theory: [
+          "Wireless Troubleshooting Checklist: (1) Check Signal & SNR (`netsh wlan show interfaces`: aim for >= -67 dBm / >= 25 dB SNR), (2) Check Channel Interference (avoid overlapping 2.4 GHz channels like 3 or 8; avoid 80 MHz in dense 5 GHz offices), (3) Verify 802.1X/RADIUS logs if authentication stalls, and (4) Confirm AP trunk VLAN tagging if clients connect to Wi-Fi but get no DHCP IP."
+        ],
         cliTitle: "Inspecting Windows Wi-Fi Association, Signal & Link Rate",
         cliExample: "C:\\> netsh wlan show interfaces\nName                   : Wi-Fi\nState                  : connected\nSSID                   : Corp-WiFi\nBSSID                  : 00:1a:2b:3c:4d:5e\nRadio type             : 802.11ax\nChannel                : 36\nReceive rate (Mbps)    : 866.7\nSignal                 : 84% (-58 dBm)"
       }
@@ -354,6 +431,9 @@ window.NetPortal.Modules.push(
         how: "In 802.1X, the switch/AP (**Authenticator**) drops all user IP traffic on an unauthenticated port, allowing only **EAPOL** frames to pass to the **RADIUS** server. Upon valid certificate/credential verification, RADIUS returns `Access-Accept` + dynamic VLAN/ACL.",
         realWorld: "Always place switch/router/AP management interfaces in an isolated Management VLAN (e.g., VLAN 70) reachable only via MFA-protected jump hosts.",
         commonMistakes: "Leaving Telnet, HTTP management GUIs, or default vendor credentials enabled on switches and printers.",
+        theory: [
+          "Defense-in-Depth combines five defensive layers: (1) Physical/L2 Access Control (802.1X NAC, Port Security, DHCP Snooping, DAI), (2) Network Segmentation (VLANs, VRFs, Internal Firewalls), (3) Perimeter & Inspection (NGFW, IPS, DMZ), (4) Encryption in Transit (TLS 1.3, IPsec, SSHv2), and (5) Continuous Visibility (Syslog, NetFlow, SIEM alerts)."
+        ],
         techDeepDive: [
           { label: "Layer 2 Attacks & Switch Mitigations", detail: "MAC Flooding (CAM overflow -> Port Security max-MAC limit); ARP Spoofing (-> Dynamic ARP Inspection); Rogue DHCP (-> DHCP Snooping trust); VLAN Hopping double-tagging / DTP (-> `switchport nonegotiate` + dedicated unused Native VLAN)." }
         ]
@@ -462,6 +542,40 @@ window.NetPortal.Modules.push(
         how: "Key signatures: (1) **APIPA `169.254.x.x`**: L1 link is up, but DHCP failed (wrong VLAN or missing `ip helper-address`). (2) **Duplex Mismatch**: link works, but `show interface` shows rising late collisions & CRC errors and TCP crawls at ~2 Mbps. (3) **MTU Blackhole**: 64-byte pings and SSH banners work, yet large TLS/HTTPS payloads hang! Caused when IPsec/GRE/VXLAN shrinks tunnel MTU below 1500 and a firewall blocks `ICMP Type 3 Code 4`.",
         realWorld: "Fix MTU blackholes permanently with TCP MSS Clamping (`ip tcp adjust-mss 1360`) on VPN/tunnel interfaces.",
         commonMistakes: "Running `ping` with default 32/64-byte packets and assuming the path is healthy for 1500-byte application traffic.",
+        subTopics: [
+          {
+            name: "Physical & Interface Checks",
+            theory: [
+              "Always verify Layer 1 before touching routing or DNS: check link lights, SFP optic insertion, `Get-NetAdapter` status, and switch `show interface` counters.",
+              "Look for `up/down` (L2 protocol mismatch), `err-disabled` (BPDU Guard or Port Security tripped), or rising CRC/Late Collision counters (bad cable or duplex mismatch)."
+            ],
+            example: "A user reports no network: `Get-NetAdapter` shows `Disconnected` -> faulty wall patch cord replaced in 2 minutes."
+          },
+          {
+            name: "IP, DHCP & VLAN Checks",
+            theory: [
+              "Run `ipconfig /all`. A `169.254.x.x` APIPA address proves DHCP failed (wrong switch VLAN, missing `ip helper-address`, or full DHCP pool).",
+              "Verify Subnet Mask and Default Gateway match the VLAN design; a `/25` vs `/24` mismatch causes half the subnet to fail ARP."
+            ],
+            example: "Run `ipconfig /release` then `ipconfig /renew` after moving a switch port to the right VLAN."
+          },
+          {
+            name: "Routing & Firewall Drops",
+            theory: [
+              "Run `tracert -d <IP>` to see which Layer 3 hop stops responding. If traffic goes to the wrong exit (e.g., private `10.x` leaking out to public ISP), a specific static/OSPF route is missing.",
+              "Run `Test-NetConnection <IP> -Port <Port>`: `TcpTestSucceeded : False` with instant reset means server port is closed; multi-second timeout means firewall drop or missing return route."
+            ],
+            example: "Ping works (`10.10.60.50`), yet port `8443` fails -> firewall ACL or stopped app service."
+          },
+          {
+            name: "DNS & Wireless Diagnostics",
+            theory: [
+              "Run `Resolve-DnsName <host>` and `ping <IP>` to separate DNS failures from IP routing failures.",
+              "On Wi-Fi, run `netsh wlan show interfaces` to inspect RSSI signal %, PHY rate, channel, and BSSID roaming."
+            ],
+            example: "`ping 8.8.8.8` succeeds while `Resolve-DnsName google.com` times out -> replace broken DNS IP."
+          }
+        ],
         workedExample: {
           title: "Diagnosing a Silent IPsec Tunnel MTU Blackhole",
           steps: [

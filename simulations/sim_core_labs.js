@@ -1536,8 +1536,100 @@ window.NetPortal = window.NetPortal || {};
     mount();
   }
 
+  // --------------------------------------------------------------------------
+  // 15. Beginner-Friendly Home, Office & Topology Visual Explorer
+  // --------------------------------------------------------------------------
+  function renderHomeOfficeIntroExplorer(container) {
+    let scene = "home";
+    let pickedId = "router";
+
+    const scenes = {
+      home: {
+        title: "Everyday Home Network (How Your Devices Get Online)",
+        subtitle: "Click any device in a typical home setup to see what it does in plain English.",
+        items: [
+          { id: "laptop", name: "Laptop & Phone (Clients)", role: "Your everyday devices that request web pages, stream video, or print documents.", detail: "They connect wirelessly via Wi-Fi (or with an Ethernet cable) to your home router." },
+          { id: "router", name: "Home Wi-Fi Router (All-in-One)", role: "The traffic director of your home. It shares your single Internet connection with all your devices.", detail: "Inside one box, it acts as a Wi-Fi Access Point (wireless), a small Switch (wired LAN ports), and a Router (gateway to your ISP)." },
+          { id: "modem", name: "Modem / ONT (ISP Bridge)", role: "Translates the signal from your Internet provider's street cable or fiber into standard Ethernet for your router.", detail: "Think of it as a language translator between your ISP's line and your home network." },
+          { id: "internet", name: "The Internet (ISP & Websites)", role: "Millions of interconnected networks worldwide hosting websites, video servers, and cloud apps.", detail: "Your router sends requests here when a website is not on your local home network." }
+        ]
+      },
+      office: {
+        title: "Small Office Network (Switches, Access Points & Servers)",
+        subtitle: "See how a growing company connects 50+ desks, ceiling Wi-Fi, printers, and shared servers.",
+        items: [
+          { id: "desks", name: "Workstations & Printers", role: "Employee computers plug into wall jacks wired back to a central switch, while phones/laptops use Wi-Fi.", detail: "Wired connections give desktops fast, steady speeds; wireless gives meeting rooms mobility." },
+          { id: "switch", name: "Network Switch (Central Hub)", role: "Connects all wired computers, printers, servers, and ceiling Wi-Fi Access Points inside the office.", detail: "Unlike a simple splitter, a switch learns where each device sits and sends data only to the right desk." },
+          { id: "ap", name: "Ceiling Wi-Fi Access Point", role: "Broadcasts the office Wi-Fi signal and bridges wireless laptops onto the wired office switch.", detail: "Large offices place multiple Access Points across ceilings so Wi-Fi stays strong in every room." },
+          { id: "server", name: "Local File Server + Office Router", role: "The file server stores shared company documents; the office router/firewall connects the whole office safely to the Internet.", detail: "Even if the Internet goes down, employees can still print and open files on the local server!" }
+        ]
+      },
+      topologies: {
+        title: "Network Topologies (How Networks Are Shaped)",
+        subtitle: "Click any topology shape to understand how devices are wired and what happens if a cable breaks.",
+        items: [
+          { id: "star", name: "Star Topology (Most Common Today)", role: "Every computer plugs into one central Switch. Used in almost all modern homes and offices.", detail: "Strength: If one cable breaks, only that single computer goes offline. Weakness: If the central switch loses power, devices on it lose connection." },
+          { id: "mesh", name: "Mesh Topology (Maximum Reliability)", role: "Devices or core routers have multiple backup paths between them (Full Mesh or Partial Mesh).", detail: "Strength: If one link is cut, traffic automatically takes another path. Weakness: Needs many cables, so used mostly in core networks and Data Centers." },
+          { id: "ring", name: "Ring Topology (Closed Loop)", role: "Each node connects to two neighbors forming a circle; data travels around the ring.", detail: "Used in some city fiber rings (dual-ring designs survive a cut by looping traffic the other way)." },
+          { id: "bus", name: "Bus Topology (Historical / Legacy)", role: "All computers tapped into one shared backbone cable with terminators at both ends.", detail: "Simple in the 1980s, but if the main cable broke anywhere, the entire network went down." }
+        ]
+      }
+    };
+
+    function draw() {
+      const sc = scenes[scene];
+      const active = sc.items.find((x) => x.id === pickedId) || sc.items[0];
+      container.innerHTML = `
+        <div class="sim-card">
+          <div class="sim-header">
+            <div class="sim-title-wrap">
+              <h3><span class="pkt-badge pkt-dns">STARTER LAB</span> Home, Office &amp; Topology Visual Explorer</h3>
+              <p>${escapeHtml(sc.subtitle)}</p>
+            </div>
+            <div class="sim-controls">
+              <button class="sim-btn ${scene === "home" ? "primary" : ""}" data-sc="home">Home Network</button>
+              <button class="sim-btn ${scene === "office" ? "primary" : ""}" data-sc="office">Office Network</button>
+              <button class="sim-btn ${scene === "topologies" ? "primary" : ""}" data-sc="topologies">Topologies</button>
+            </div>
+          </div>
+          <div class="sim-custom-body">
+            <div style="font-weight:700;margin-bottom:12px;color:var(--cyan-400);">${escapeHtml(sc.title)}</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px;margin-bottom:16px;">
+              ${sc.items.map((it) => `
+                <button class="intro-pick" data-id="${it.id}" style="padding:14px;border-radius:10px;text-align:left;background:${it.id === active.id ? "rgba(16,185,129,0.16)" : "var(--bg-surface-2)"};border:1.5px solid ${it.id === active.id ? "#34d399" : "var(--border)"};">
+                  <div style="font-weight:700;font-size:0.92rem;margin-bottom:4px;">${escapeHtml(it.name)}</div>
+                  <div style="font-size:0.78rem;color:var(--text-secondary);">Click to inspect</div>
+                </button>
+              `).join("")}
+            </div>
+            <div class="callout realworld">
+              <div class="callout-label">Plain-English Explanation - ${escapeHtml(active.name)}</div>
+              <div style="margin-bottom:6px;"><strong>What it does:</strong> ${escapeHtml(active.role)}</div>
+              <div style="color:var(--text-secondary);"><strong>How it fits in:</strong> ${escapeHtml(active.detail)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+      container.querySelectorAll("[data-sc]").forEach((b) => {
+        b.addEventListener("click", () => {
+          scene = b.getAttribute("data-sc");
+          pickedId = scenes[scene].items[0].id;
+          draw();
+        });
+      });
+      container.querySelectorAll(".intro-pick").forEach((b) => {
+        b.addEventListener("click", () => {
+          pickedId = b.getAttribute("data-id");
+          draw();
+        });
+      });
+    }
+    draw();
+  }
+
   // Registry of all labs
   const LABS = {
+    home_office_intro: { title: "Home, Office & Topology Visual Explorer", category: "Beginner", render: renderHomeOfficeIntroExplorer },
     osi_explorer: { title: "OSI 7-Layer & Encapsulation Simulator", category: "Fundamentals", render: renderOsiSimulator },
     switch_mac_vlan: { title: "Switch MAC Learning & VLAN Simulator", category: "Switching", render: renderSwitchVlanSimulator },
     subnet_calc: { title: "IPv4 Subnetting Calculator & Drill", category: "Addressing", render: renderSubnetCalculator },

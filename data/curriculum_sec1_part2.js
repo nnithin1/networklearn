@@ -105,6 +105,32 @@ window.NetPortal.Modules.push(
         how: "VLSM Golden Rule: **Always sort requirements from LARGEST host count to SMALLEST** so every block aligns cleanly on multiples of its block size. For Route Summarization, write the networks in binary and count how many leading bits are identical from left to right.",
         realWorld: "Corporate IP Plan: `10.<Site>.<VLAN>.0/24` (e.g., Site 10 VLAN 30 = `10.10.30.0/24`), summarized to `10.10.0.0/16` at the HQ WAN edge.",
         commonMistakes: "Allocating a `/30` at `.0-.3` first and then trying to put a `/26` at `.4` - invalid! A `/26` can ONLY start at `.0, .64, .128, or .192`.",
+        subTopics: [
+          {
+            name: "Default Gateways & Local vs Remote",
+            theory: [
+              "Every host needs three core IPv4 settings: its IP address, Subnet Mask, and Default Gateway. When an app sends data to an IP, the OS performs a bitwise AND (`SrcIP & Mask` vs `DstIP & Mask`).",
+              "If both produce the same Network ID, the target is on the local LAN (host ARPs directly for the target's MAC). If they differ, the target is remote, so the host ARPs for its Default Gateway's MAC and sends the packet there."
+            ],
+            example: "If your PC is `192.168.10.75/26` (`.64-.127`), `192.168.10.100` is LOCAL, while `192.168.10.130` is REMOTE and must go through the Default Gateway!"
+          },
+          {
+            name: "VLSM Step-by-Step",
+            theory: [
+              "Variable Length Subnet Masking (VLSM) divides one parent network into subnets of different sizes tailored to each department or WAN link.",
+              "Always allocate largest host counts first (e.g., `/25` -> `/26` -> `/28` -> `/30`). Starting with small `/30`s fragments the address space and breaks power-of-2 alignment."
+            ],
+            exercise: "Given `10.0.0.0/24`, allocate for 60 users, 25 users, and 2 WAN routers: `/26` (`.0-.63`), `/27` (`.64-.95`), `/30` (`.96-.99`)."
+          },
+          {
+            name: "Supernetting (Summarization)",
+            theory: [
+              "Supernetting combines multiple contiguous smaller subnets into one shorter-prefix summary route (e.g., combining four `/24`s `172.16.4.0` through `172.16.7.0` into `172.16.4.0/22`).",
+              "This shrinks core and Internet BGP routing tables and prevents remote routers from recalculating when a single `/24` flaps."
+            ],
+            troubleshoot: "Never summarize non-contiguous blocks or subnets split across two different routers, or traffic will blackhole."
+          }
+        ],
         techDeepDive: [
           { label: "Binary Route Summarization (Supernetting) Method", detail: "To summarize 172.16.4.0/24, 172.16.5.0/24, 172.16.6.0/24, and 172.16.7.0/24: write the 3rd octet in binary: 4=00000100, 5=00000101, 6=00000110, 7=00000111. The first 6 bits of the 3rd octet (000001) match -> 8 + 8 + 6 = /22 -> Summary Route: 172.16.4.0/22!" }
         ],
@@ -229,6 +255,10 @@ window.NetPortal.Modules.push(
         how: "Every router builds a control-plane RIB and compiles active best paths into a hardware Forwarding Information Base (FIB / CEF) alongside an Adjacency Table (pre-built Layer 2 next-hop MAC headers). For Inter-VLAN routing, engineers use either a Router-on-a-Stick (`Gi0/0.10`, `Gi0/0.20` 802.1Q subinterfaces) or Layer 3 Switch SVIs (`interface Vlan10`) with `ip routing`.",
         realWorld: "Always verify both forward AND return routes! A packet reaching `10.20.4.88` will time out if `10.20.4.88`'s router has no route back to `192.168.10.0/24`.",
         commonMistakes: "Configuring a static route pointing to an Ethernet exit interface (`ip route 10.2.0.0 255.255.0.0 Gi0/1`) without a Next-Hop IP: the router ARPs for every remote destination IP and relies on Proxy ARP (huge ARP table bloat)!",
+        theory: [
+          "Why routers exist: Switches only forward frames inside a single broadcast domain using flat MAC addresses. As soon as a packet must cross from one subnet (or VLAN) to another, a Layer 3 Router (or Multilayer Switch) is required.",
+          "Every router interface belongs to a distinct IP subnet and terminates Layer 2 broadcasts. When a packet arrives, the router strips the incoming L2 Ethernet header, inspects the L3 Destination IP against its Routing Table, decrements TTL by 1, and builds a brand-new L2 Ethernet frame for the outgoing interface."
+        ],
         techDeepDive: [
           { label: "Static Route Types & Null0 Loop Prevention", detail: "Next-Hop Static (`ip route net mask next-hop`), Fully-Specified (`exit-if + next-hop`), Floating Static (`AD 200`), Host Route (`/32`), and Discard/Blackhole (`ip route 10.10.0.0 255.255.0.0 Null0` alongside summary ads so unused sub-ranges drop locally instead of looping toward a default route)." },
           { label: "ECMP Per-Flow vs Per-Packet Hashing", detail: "When multiple equal-cost routes exist, routers use Per-Flow 5-tuple hashing so all packets of a TCP stream follow the same link (preventing out-of-order arrivals)." }
@@ -358,6 +388,53 @@ window.NetPortal.Modules.push(
         how: "Distance-Vector protocols (RIP) send periodic full/partial routing tables to neighbors ('routing by rumor') and prevent loops using Split Horizon, Route Poisoning (metric 16 = unreachable), and Holddown timers. Link-State protocols (OSPF, IS-IS) flood raw link topology (LSAs/LSPs) so every router builds an identical map and computes its own loop-free tree.",
         realWorld: "RIPv2 (max 15 hops, slow 30s updates) is obsolete; modern enterprises use OSPF or EIGRP internally and BGP at WAN/ISP/Cloud edges.",
         commonMistakes: "Assuming EIGRP is proprietary: Cisco opened core EIGRP as informational RFC 7868, though multi-vendor shops still standardize on OSPF.",
+        subTopics: [
+          {
+            name: "RIP (RIPv2)",
+            theory: [
+              "Purpose: Legacy Distance-Vector IGP (UDP port 520) designed for small networks.",
+              "How it works: Routers broadcast/multicast (`224.0.0.9`) their full routing table every 30 seconds and pick paths strictly by Hop Count (maximum 15 hops; 16 = unreachable).",
+              "Pros & Cons: Very simple to configure, but slow convergence, blind to link bandwidth (treats 10 Mbps and 100 Gbps equally as 1 hop), and limited to 15 hops."
+            ],
+            example: "Rarely used in modern production; replaced by OSPF/EIGRP."
+          },
+          {
+            name: "OSPF",
+            theory: [
+              "Purpose: Open-standard Link-State IGP (IP Protocol 89) used across multi-vendor enterprise campuses and Data Center underlays.",
+              "How it works: Routers form adjacencies via Hello packets, flood Link-State Advertisements (LSAs) into a shared Area Link-State Database (LSDB), and run Dijkstra's Shortest Path First (SPF) algorithm using Bandwidth Cost.",
+              "Pros & Cons: Fast sub-second convergence, open standard (works across Cisco, Juniper, Arista, Palo Alto), scales via Areas anchored to Area 0; higher CPU/memory and design complexity than RIP."
+            ],
+            example: "Enterprise campus with 30 buildings partitioned into Area 0 (Core) + Area 10/20 (Building blocks)."
+          },
+          {
+            name: "EIGRP",
+            theory: [
+              "Purpose: Advanced Distance-Vector ('Hybrid') IGP (IP Protocol 88) originally built by Cisco (RFC 7868).",
+              "How it works: Exchanges incremental updates (`224.0.0.10`) using the DUAL algorithm, computing composite metrics from Bandwidth + Delay and keeping pre-verified Feasible Successor backup routes ready.",
+              "Pros & Cons: Fastest instantaneous failover when a Feasible Successor exists, supports unequal-cost load balancing (`variance`), simple area-less setup; limited support on non-Cisco firewalls/vendors."
+            ],
+            example: "Cisco-standardized enterprise campus and branch WANs."
+          },
+          {
+            name: "IS-IS",
+            theory: [
+              "Purpose: Carrier-grade Link-State IGP (RFC 1195) heavily favored by Tier-1 ISPs and hyperscale cloud backbones.",
+              "How it works: Runs directly over Layer 2 frames (CLNS) without needing IP addresses to build adjacencies, flooding LSPs across Level 1 (area) and Level 2 (backbone) routers.",
+              "Pros & Cons: Extremely scalable, natively carries IPv4 and IPv6 in one database, and isolated from IP-layer attacks; steeper learning curve (uses NSAP/NET addresses)."
+            ],
+            example: "Global telecom MPLS backbones and 5G carrier cores."
+          },
+          {
+            name: "BGP (BGP-4)",
+            theory: [
+              "Purpose: Path-Vector Exterior Gateway Protocol (TCP port 179) connecting Autonomous Systems across the global Internet, IXPs, MPLS VPNs, and Cloud Direct Connect.",
+              "How it works: Peers exchange prefix reachability (NLRI) and Path Attributes (`AS_PATH`, `Local_Pref`, `MED`). Loops are stopped when a router sees its own ASN in `AS_PATH`.",
+              "Pros & Cons: Scales to 950,000+ prefixes with granular business policy control; slower default convergence unless paired with BFD and tuned timers."
+            ],
+            example: "Dual-homed enterprise edge running eBGP to two ISPs using Local Preference for outbound steering."
+          }
+        ],
         techDeepDive: [
           { label: "RIP Count-to-Infinity & Loop Prevention", detail: "Distance-vector routers can bounce a failed route between each other up to metric 16 ('Count-to-Infinity'). Mitigated by Split Horizon, Route Poisoning (metric 16), Poison Reverse, Holddown timers, and Triggered Updates." }
         ],
@@ -540,6 +617,10 @@ window.NetPortal.Modules.push(
         how: "**Slow Start** starts CWND small (e.g. 10 MSS) and doubles it every RTT until hitting `ssthresh` or packet loss, then **Congestion Avoidance** (CUBIC/AIMD) probes gently. If 1 segment drops while later segments arrive, the receiver sends **3 Duplicate ACKs**, triggering **Fast Retransmit** immediately without waiting for a slow Retransmission Timeout (RTO)! **SACK (Selective ACK)** tells the sender exact gaps so only missing segments retransmit.",
         realWorld: "High-speed WANs (10G, 100ms RTT) MUST enable **TCP Window Scaling (RFC 7323)**; without it, 16-bit RWND caps at 65,535 bytes (~5.2 Mbps max!).",
         commonMistakes: "Blaming 'slow server' when `tcpdump` shows `Win=0` (Zero Window) from the client - the receiver app is frozen and unable to drain its OS socket buffer!",
+        theory: [
+          "How Windowing Works: Instead of sending 1 segment and waiting 50 ms for 1 ACK (Stop-and-Wait), TCP lets the sender stream an entire 'window' of bytes continuously while ACKs return in a pipeline.",
+          "Whenever packet loss occurs, TCP treats it as a network congestion signal: Fast Retransmit resends the missing segment immediately after 3 Duplicate ACKs, and Congestion Avoidance halves `cwnd` so routers can drain their queues."
+        ],
         cliTitle: "Inspecting Live TCP Connections & Window Auto-Tuning on Windows",
         cliExample: "PS C:\\> Get-NetTCPConnection -State Established | Select-Object LocalAddress,LocalPort,RemoteAddress,RemotePort,OwningProcess\nLocalAddress  LocalPort  RemoteAddress   RemotePort  OwningProcess\n------------  ---------  -------------   ----------  -------------\n10.0.1.20     51842      93.184.216.34   443         8412\n\nC:\\> netsh interface tcp show global\nReceive Window Auto-Tuning Level : normal"
       },

@@ -12,13 +12,13 @@ window.NetPortal.Modules.push(
     title: "Introduction to Networking",
     level: "Beginner",
     duration: "40 min",
-    summary: "Master the foundations of computer networking: packet switching vs circuit switching, network scopes (PAN, LAN, WLAN, MAN, WAN), client-server vs peer-to-peer architectures, physical/logical topologies, and core forwarding devices.",
-    labId: "enterprise_arch",
+    summary: "Start from zero: learn what a computer network is, why networks exist, how wired and wireless connections work, network sizes (PAN, LAN, WLAN, MAN, WAN), topologies, and everyday networking devices.",
+    labId: "home_office_intro",
     keyTerms: [
-      { term: "Packet Switching", def: "Breaking data into discrete packets that share links dynamically via statistical multiplexing (used by IP/Ethernet)." },
-      { term: "LAN vs WAN", def: "LAN is a high-speed private local network (100 Mbps - 100 Gbps); WAN spans cities/continents over carrier circuits." },
-      { term: "Full Mesh Formula", def: "N*(N-1)/2 dedicated links needed to directly connect N nodes in a full mesh." },
-      { term: "Control vs Data Plane", def: "Control Plane computes paths (OSPF/BGP/STP); Data Plane forwards packets at line rate in hardware." }
+      { term: "Computer Network", def: "Two or more devices connected by cables or wireless radio so they can share files, printers, and Internet access." },
+      { term: "LAN vs WAN", def: "LAN is your local network at home or in one building; WAN connects distant LANs across cities or continents." },
+      { term: "Switch vs Router", def: "A Switch connects devices inside one local network; a Router connects different networks together (such as home to the Internet)." },
+      { term: "Client-Server vs P2P", def: "Client-Server uses dedicated central servers; Peer-to-Peer lets everyday devices share directly with each other." }
     ],
     diagramSvg: `
       <svg viewBox="0 0 820 220" class="sim-svg">
@@ -55,60 +55,98 @@ window.NetPortal.Modules.push(
     `,
     concepts: [
       {
-        title: "Packet Switching, Evolution & Why Networks Exist",
-        analogy: "Circuit switching is reserving an entire private highway lane from New York to Chicago even when no car is driving on it. Packet switching is normal public highways where thousands of cars (packets) share the road simultaneously.",
-        what: "A computer network is an interconnected system of nodes exchanging structured digital messages over copper, optical fiber, or radio-frequency (RF) links. Modern data networks operate on packet switching rather than legacy telephone circuit switching.",
-        why: "Early ARPANET (1969) proved that slicing data into small, self-addressed packets allows multiple conversations to share expensive links efficiently (statistical multiplexing) and survive individual router or cable failures by rerouting dynamically.",
-        how: "A file or stream is divided into bounded chunks (e.g., 1500-byte packets), each carrying source/destination headers. Routers buffer packets briefly in memory queues and forward them hop-by-hop based on current routing tables. If a link saturates, queues absorb microbursts until buffers fill (causing tail drops).",
-        realWorld: "Home network: Laptop + Smartphone -> Wi-Fi Access Point -> Router -> ISP Fiber. Enterprise: 500 workstations -> PoE Access Switches -> Core Switches -> Perimeter Firewall -> Dual ISPs.",
-        commonMistakes: "Assuming 'no Internet' means 'the network is down'. Your local office LAN still routes internal printing, NAS backups, and local servers even when the ISP WAN link is cut.",
+        title: "What Is a Computer Network & Why Does It Exist?",
+        analogy: "Before roads and postal mail, every house was isolated. A computer network is the digital road system that lets your laptop, phone, printer, and favorite websites talk to each other.",
+        what: "A computer network is simply two or more devices (laptops, phones, printers, servers) linked together using cables or wireless signals so they can exchange information and share resources.",
+        why: "Without networks, you would have to copy files onto a USB flash drive and walk across the room ('sneakernet') just to print a document or share a photo. Networks make instant messaging, cloud storage, video streaming, and shared company databases possible.",
+        how: "Instead of sending an entire movie or webpage in one giant uninterrupted stream (like an old telephone call), modern networks slice data into small, labeled chunks called packets. Each packet travels across cables or Wi-Fi and is reassembled cleanly at the destination.",
+        realWorld: "At home, your phone, laptop, smart TV, and printer all join one local network via your Wi-Fi router. At an office, hundreds of computers share central file servers, VoIP phones, and fast Internet links.",
+        commonMistakes: "Thinking 'no Internet' means 'no network'. Even if your Internet provider's cable outside is cut, your home Wi-Fi or office network still works locally for printing or sharing files between nearby computers!",
+        theory: [
+          "How did we get here? In 1969, researchers built ARPANET to connect four university computers using 'packet switching' so messages could route around broken lines. In the 1970s-1980s, Ethernet (wired office cables) and TCP/IP (universal addressing rules, 1983) standardized networking so any brand of computer could talk to any other.",
+          "Today, the exact same principles scale from two devices in your living room (a Home LAN) up to hyperscale Data Centers housing tens of thousands of servers."
+        ],
         techDeepDive: [
-          { label: "Statistical Multiplexing Gain", detail: "Because computer traffic is bursty (idle between clicks/loads), sharing a 1 Gbps link among 100 users delivers near-1G burst speeds to each user instead of locking each to a 10 Mbps static slice." },
-          { label: "ARPANET to TCP/IP (1983)", detail: "Flag Day on Jan 1, 1983 replaced NCP with TCP/IP (RFC 791/793), creating a universal network-layer protocol that runs identically over Ethernet, Wi-Fi, DSL, and 5G." },
-          { label: "Store-and-Forward Queuing", detail: "Every packet hop incurs four delays: Processing (header lookup), Queuing (waiting behind other packets), Transmission/Serialization (bits onto wire), and Propagation (speed of signal)." }
+          { label: "Packet Switching vs Circuit Switching", detail: "Old telephone systems reserved a dedicated wire per call (Circuit Switching). Data networks share links dynamically per packet (Packet Switching / statistical multiplexing), giving bursty web traffic near-full link speed." },
+          { label: "Store-and-Forward Queuing", detail: "Each network hop briefly receives a packet, reads its address, and forwards it out the next link." }
         ]
       },
       {
-        title: "Network Scopes, Client-Server vs P2P & Topologies",
-        analogy: "PAN is your desk, LAN is your office building, MAN is a city subway system, and WAN is an international airline network.",
-        what: "Networks are categorized by physical span (PAN, LAN, WLAN, MAN, WAN), authority model (Client-Server vs Peer-to-Peer), and physical/logical layout (Star, Extended Star, Mesh, Ring, Spine-Leaf).",
-        why: "Topology directly dictates fault tolerance, cable cost, and East-West vs North-South bottlenecks. A Bus or single-link Ring breaks the whole segment if one cable snaps; Star and Mesh isolate faults.",
-        how: "In Client-Server, centralized servers run always-on listening daemons (HTTP 443, SQL 5432, AD/LDAP 389) while clients initiate requests. In Peer-to-Peer (BitTorrent, WebRTC, blockchain), every node acts as both client and server. Enterprise LANs use Extended Star (Access switches -> Distribution/Core), while Data Centers use Clos/Spine-Leaf bipartite meshes.",
-        realWorld: "Campus Extended Star: 10 floor switches connect via redundant dual 10G fiber uplinks to 2 Core switches. If Floor 3's switch loses power, Floors 1, 2, and 4 keep working untouched.",
-        commonMistakes: "Using Full Mesh everywhere without checking link math: 20 routers in Full Mesh require 20*19/2 = 190 physical links! Partial Mesh or Hub-and-Spoke/Spine-Leaf solves N-squared cabling explosion.",
-        techDeepDive: [
-          { label: "Wired vs Wireless Engineering", detail: "Wired Ethernet (Cat6a/Fiber) offers dedicated full-duplex bandwidth, PoE power delivery, immunity to EMI (fiber), and physical port security. Wireless (802.11) offers mobility and lower cabling cost, but shares a half-duplex RF medium subject to wall attenuation, noise, and eavesdropping." },
-          { label: "Legacy Bus & Ring vs Star & Mesh", detail: "Bus (coax with 50-ohm terminators) suffered CSMA/CD collisions and total outage on any cut. Ring (Token Ring/FDDI) passed a deterministic token; dual-ring survived single cuts. Star isolates each host to one switch port. Partial/Full Mesh and Spine-Leaf provide multi-path redundancy." }
+        title: "Network Sizes, Wired vs Wireless & Communication Models",
+        analogy: "Think of geographic reach like travel: PAN is reaching across your desk, LAN is walking inside one building, MAN is driving across a city, and WAN is flying across countries.",
+        what: "Networks are grouped by size (PAN, LAN, WLAN, MAN, WAN), by physical connection (Wired Ethernet/Fiber vs Wireless Wi-Fi/Cellular), and by how devices share work (Client-Server vs Peer-to-Peer).",
+        why: "A tiny home setup only needs one Wi-Fi router, whereas a multinational bank needs high-speed fiber LANs inside each building connected by WAN circuits across continents.",
+        how: "Click through each sub-topic below to explore every category in detail without any jargon overload:",
+        realWorld: "Most modern offices mix Client-Server (employees log into central email/file servers) with both Wired (desktops, ceiling APs, servers) and Wireless (laptops, smartphones).",
+        commonMistakes: "Assuming wireless offices have no cables! Every ceiling Wi-Fi Access Point still needs a wired Ethernet cable running back to a switch in the closet.",
+        subTopics: [
+          {
+            name: "Wired vs Wireless",
+            theory: [
+              "Wired networks send electrical signals over copper Ethernet cables (like Cat6) or light pulses over glass fiber-optic cables. Wireless networks send radio waves through the air (Wi-Fi, Bluetooth, 5G).",
+              "Wired connections give steady, interference-free speeds, can carry electrical power (PoE) to cameras/APs, and are physically harder to eavesdrop on. Wireless gives total mobility for phones and laptops, though walls, distance, and neighboring Wi-Fi reduce speed."
+            ],
+            analogy: "Wired is a private underground subway tunnel; Wireless is speaking across a crowded room.",
+            example: "Gaming PCs and office servers plug into wired Gigabit Ethernet; laptops and phones roam freely on Wi-Fi."
+          },
+          {
+            name: "Client-Server vs Peer-to-Peer",
+            theory: [
+              "In Client-Server architecture, powerful dedicated Servers stay online 24/7 hosting websites, files, or logins, while Clients (your browser or phone app) request what they need.",
+              "In Peer-to-Peer (P2P) architecture, there is no central boss: every computer acts as both a client and a server, sharing files directly with peers."
+            ],
+            analogy: "Client-Server is ordering food from a restaurant kitchen; Peer-to-Peer is a potluck dinner where every guest both brings and shares dishes.",
+            example: "Opening YouTube or company email is Client-Server; AirDrop / local Windows Nearby Sharing between two laptops is Peer-to-Peer."
+          },
+          {
+            name: "PAN, LAN, WLAN, MAN & WAN",
+            theory: [
+              "PAN (Personal Area Network, ~10m) links personal gadgets like Bluetooth headphones to your phone. LAN (Local Area Network) connects devices in one home, school, or office building; WLAN is simply a wireless LAN (Wi-Fi).",
+              "MAN (Metropolitan Area Network) spans a city (such as connecting city halls or hospital campuses via metro fiber). WAN (Wide Area Network) connects distant LANs across countries and oceans - the Internet itself is the world's largest WAN."
+            ],
+            example: "Bluetooth earbuds (PAN) -> Home Wi-Fi (WLAN) -> City ISP fiber ring (MAN) -> Global Internet (WAN)."
+          },
+          {
+            name: "Topologies (Star, Mesh, Ring, Bus)",
+            theory: [
+              "A topology is the shape of how devices are wired. Today's Star topology plugs every computer into a central Switch: if one cable is unplugged, only that one computer loses connection.",
+              "Mesh topology connects core devices with multiple backup paths (`N*(N-1)/2` links in a Full Mesh) so traffic reroutes automatically if a cable is cut. Ring connects devices in a loop, and legacy Bus shared one single main cable (if it broke, everyone went offline)."
+            ],
+            example: "Office floors use Star topology (easy to wire and troubleshoot); Data Centers and ISP cores use Mesh / Spine-Leaf for zero single points of failure."
+          }
         ],
         workedExample: {
-          title: "Calculating Topology Link Count (Full Mesh vs Star)",
+          title: "Calculating Links Needed in Star vs Full Mesh",
           steps: [
-            "Suppose you need to interconnect N = 8 core routers.",
-            "Star Topology (1 central hub): N - 1 = 7 links (cheap, but hub is a Single Point of Failure).",
-            "Full Mesh Topology: N * (N - 1) / 2 = 8 * 7 / 2 = 28 point-to-point links (maximum redundancy, high port/fiber cost).",
-            "Dual-Homed Spine-Leaf (2 Spines, 6 Leafs): 2 * 6 = 12 links (survives any single Spine or link loss with predictable 2-hop latency)."
+            "Suppose you want to connect N = 8 switches or routers together.",
+            "Star Topology (1 central hub): N - 1 = 7 cables (cheap, simple, but the center is a single point of failure).",
+            "Full Mesh Topology: N * (N - 1) / 2 = 8 * 7 / 2 = 28 cables (survives multiple cable cuts, expensive to wire).",
+            "Real-world compromise: Partial Mesh or Dual-Homed Spine-Leaf gives redundant backup paths without wiring every single pair."
           ]
         },
         table: {
-          headers: ["Scope", "Span", "Typical Media / Standards", "Typical Latency & Speed"],
+          headers: ["Scope", "Span", "Everyday Examples", "Typical Speed"],
           rows: [
-            ["PAN", "1-10 m", "Bluetooth 5.x, USB, NFC, Zigbee", "<5 ms | 1-50 Mbps"],
-            ["LAN / WLAN", "Building / Campus", "Cat6/6a (802.3), Wi-Fi 6/6E (802.11ax)", "0.2-3 ms | 1G-100G wired"],
-            ["MAN", "Metro (5-50 km)", "Metro Ethernet, Dark Fiber Rings", "1-5 ms | 10G-400G"],
-            ["WAN", "Global", "MPLS, DIA, SD-WAN, Subsea DWDM", "15-180 ms | 100M-100G+"]
+            ["PAN", "1-10 meters", "Bluetooth earbuds, smartwatch, NFC", "1-50 Mbps"],
+            ["LAN / WLAN", "Home / Office / Campus", "Ethernet cables, office switches, Wi-Fi", "100 Mbps - 100 Gbps"],
+            ["MAN", "City-wide (5-50 km)", "City transit, municipal fiber rings", "10 Gbps - 400 Gbps"],
+            ["WAN", "Global", "Branch-to-HQ links, the Internet", "100 Mbps - 100 Gbps+"]
           ]
         }
       },
       {
-        title: "Core Network Devices & Hardware Forwarding Architecture",
-        analogy: "A Switch is an office mailroom sorting envelopes by internal cubicle number (MAC); a Router is a regional postal hub routing between ZIP codes (IP); a Firewall is security screening checking badges and contraband.",
-        what: "Every network relies on specialized devices operating at distinct layers: NICs (L1/L2), Repeaters/Hubs (L1 obsolete), Switches (L2 / L3 Multilayer), Wireless APs (L1/L2), Routers (L3), and Stateful Firewalls (L3-L7).",
-        why: "Separating Control Plane intelligence (CPU running OSPF/BGP/UI) from Data Plane ASICs (Application-Specific Integrated Circuits) lets a switch forward tens of billions of bits per second with microsecond latency.",
-        how: "A Switch ASIC looks up Destination MAC + VLAN in hardware CAM (Content Addressable Memory) in 1 clock cycle. A Router uses TCAM (Ternary CAM) to perform Longest Prefix Match across 100,000+ IP prefixes in nanoseconds. A Stateful Firewall maintains a fast-path session hash table in RAM so established flows bypass slow policy scans.",
-        realWorld: "A consumer home router combines 4 logical roles into one box: 4-port Ethernet Switch (LAN), Wi-Fi Access Point, NAT Router, and basic Stateful Firewall.",
-        commonMistakes: "Plugging a legacy Hub or unmanaged desktop switch into an enterprise drop port: unmanaged switches ignore VLANs/STP and can cause broadcast storms or MAC flapping.",
-        cliTitle: "Inspecting Device Hardware & Neighbor Discovery (Windows & Cisco IOS)",
-        cliExample: "PS C:\\> Get-NetAdapter | Select-Object Name, Status, MacAddress, LinkSpeed\nName       Status  MacAddress         LinkSpeed\n----       ------  ----------         ---------\nEthernet   Up      3C-22-FB-91-04-A2  1 Gbps\nWi-Fi      Up      A4-83-E7-22-19-01  866.7 Mbps\n\nSW1# show cdp neighbors\nDevice ID        Local Intrfce     Holdtme    Capability  Platform\nCORE-R1          Gig 1/0/24        145        R S I       ISR4451\nAP-FLOOR2        Gig 1/0/12        160        T B I       C9120AXI"
+        title: "Core Network Devices You See Everywhere",
+        analogy: "A Switch is an apartment mailroom sorting letters to each door; a Router is the city post office sending letters between neighborhoods; an Access Point is a wireless megaphone bridging airwaves to the wired mailroom.",
+        what: "Four everyday devices build almost every network: the Modem/ONT (connects to your Internet provider's line), the Switch (connects many wired devices together locally), the Wireless Access Point (creates Wi-Fi), and the Router (connects different networks and acts as the gateway to the Internet, often alongside a Firewall for security).",
+        why: "Each device solves one clear job cleanly. Keeping local traffic inside a Switch keeps speeds fast, while letting a Router handle traffic leaving your building keeps paths organized.",
+        how: "At home, your ISP's 'Wi-Fi Router' actually packs a Switch, an Access Point, a Router, and a basic Firewall into one plastic box! In offices and Data Centers, those roles are separated into dedicated rack-mounted switches, ceiling Access Points, and enterprise firewalls.",
+        realWorld: "Data Center & Enterprise example: Employees plug into floor Access Switches -> fiber uplinks connect to Core Switches -> Perimeter Firewall & Router connect safely to dual ISPs and cloud servers.",
+        commonMistakes: "Confusing a Modem with a Router, or plugging a cheap unmanaged home splitter into an office wall jack (which can break office security and loop protection).",
+        techDeepDive: [
+          { label: "Control Plane vs Data Plane (Under the Hood)", detail: "Enterprise switches and routers separate their management CPU (Control Plane: learns routes and manages CLI) from high-speed hardware chips (ASICs/TCAM Data Plane) that forward billions of bits per second." }
+        ],
+        cliTitle: "Inspecting Your Windows Network Adapters & Neighbors",
+        cliExample: "PS C:\\> Get-NetAdapter | Select-Object Name, Status, MacAddress, LinkSpeed\nName       Status  MacAddress         LinkSpeed\n----       ------  ----------         ---------\nEthernet   Up      3C-22-FB-91-04-A2  1 Gbps\nWi-Fi      Up      A4-83-E7-22-19-01  866.7 Mbps"
       }
     ],
     quiz: [
@@ -210,6 +248,43 @@ window.NetPortal.Modules.push(
           { name: "Byte 0 (OUI + Bits)", size: "8 bits", detail: "Top 6 bits of OUI + U/L bit (0=Universal, 1=Locally Administered) + I/G bit (0=Unicast, 1=Multicast/Broadcast)." },
           { name: "Bytes 1-2 (OUI)", size: "16 bits", detail: "Completes the 24-bit IEEE vendor identifier (e.g., 00:1A:2B or 3C:22:FB)." },
           { name: "Bytes 3-5 (NIC ID)", size: "24 bits", detail: "16.7 million unique interface serial numbers per OUI." }
+        ],
+        subTopics: [
+          {
+            name: "Nodes & Hosts",
+            theory: [
+              "A Node is any active device connected to a network (router, switch, firewall, printer, laptop, server). Every device that participates in forwarding or consuming traffic is a node.",
+              "A Host is specifically an end-user or server device with a configured IP address that originates or receives application traffic (laptops, phones, web servers, printers). Switches are nodes, but pure Layer 2 switches are not hosts for user traffic."
+            ],
+            analogy: "Every junction and house on a city road map is a Node; houses with a mailing address are Hosts.",
+            example: "A 24-port switch connecting 20 PCs and 1 router has 22 Nodes total, of which the 20 PCs (and the router's management IP) act as Hosts.",
+            exercise: "List 4 nodes in your home right now and mark which ones are Hosts."
+          },
+          {
+            name: "Clients & Servers",
+            theory: [
+              "A Client is a program or device that initiates a request for data or a service (your web browser, Outlook, Spotify). A Server is a program or machine listening passively on a known port to fulfill requests (a web server, SQL database, file share).",
+              "Importantly, 'client' and 'server' are software roles, not permanent hardware labels: your Windows PC acts as a Client when browsing the web, and as a Server if you share a folder or run a local web dev server."
+            ],
+            analogy: "A diner ordering from a menu is the Client; the kitchen waiting for orders is the Server.",
+            example: "When Windows boots, the DHCP Client service requests an IP address from the company's DHCP Server."
+          },
+          {
+            name: "Network Interfaces (NICs)",
+            theory: [
+              "A Network Interface Card (NIC) is the hardware (or virtualized) adapter that converts digital bytes in OS memory into electrical voltages, optical light pulses, or Wi-Fi radio waves.",
+              "Every physical NIC has a unique 48-bit MAC address and can be assigned one or more IP addresses. Servers often have 2-4 NICs bonded for redundancy or connected to separate VLANs."
+            ],
+            example: "Run `Get-NetAdapter` in Windows PowerShell to see your Ethernet, Wi-Fi, Bluetooth, and virtual VPN NICs."
+          },
+          {
+            name: "MAC Addresses",
+            theory: [
+              "A MAC (Media Access Control) address is a 48-bit (12-hex-digit) hardware identifier used for local Layer 2 delivery on a single LAN segment (e.g., `3C:22:FB:91:04:A2`).",
+              "The first 24 bits (OUI) identify the vendor (Intel, Apple, Cisco); the last 24 bits identify the specific card. Switches read MAC addresses to forward Ethernet frames to the exact right port."
+            ],
+            troubleshoot: "MAC addresses only work inside one local network; they never cross routers onto the Internet."
+          }
         ]
       },
       {
@@ -219,7 +294,33 @@ window.NetPortal.Modules.push(
         why: "A flat MAC-only Internet is impossible because routers cannot store 10 billion flat hardware IDs; hierarchical IP prefixes aggregate millions of hosts, while ports let one IP serve thousands of simultaneous apps.",
         how: "The OS kernel tracks active connections by a **5-Tuple**: `(Transport Protocol, Src IP, Src Port, Dst IP, Dst Port)`. When you open 5 browser tabs to `https://93.184.216.34:443`, each tab gets a distinct ephemeral Source Port (e.g. `54101`-`54105`) so returning packets route to the exact right tab.",
         realWorld: "Check all active sockets and their owning Windows processes with `netstat -ano` (CMD) or `Get-NetTCPConnection` (PowerShell).",
-        commonMistakes: "Using 'packet' loosely when diagnosing a Layer 2 CRC error. CRC/FCS drops happen to Layer 2 Frames on a switch port before the Layer 3 IP Packet is ever inspected."
+        commonMistakes: "Using 'packet' loosely when diagnosing a Layer 2 CRC error. CRC/FCS drops happen to Layer 2 Frames on a switch port before the Layer 3 IP Packet is ever inspected.",
+        subTopics: [
+          {
+            name: "IP Addresses",
+            theory: [
+              "An IP address is a logical, hierarchical address assigned by an admin or DHCP (e.g., `192.168.1.50` in IPv4 or `2001:db8::1` in IPv6). Unlike MAC addresses, IP addresses contain a Network ID and a Host ID.",
+              "Because IPs are hierarchical (like Country + City + Street), routers across the globe can forward packets to your network without memorizing billions of individual devices."
+            ],
+            example: "Your laptop keeps its same factory MAC address forever, but gets a different IP address at home (`192.168.1.50`), at a cafe (`172.20.10.4`), and at the office (`10.10.10.25`)."
+          },
+          {
+            name: "Ports & Protocols",
+            theory: [
+              "A Protocol is a formal set of rules defining message format, timing, and error handling (like HTTP, TCP, IP, Ethernet). A Port Number (0-65535) is a 16-bit number identifying which specific application process on a host should receive incoming data.",
+              "Together, `(Protocol, SrcIP, SrcPort, DstIP, DstPort)` form a 5-tuple socket that lets one server IP run Web (443), SSH (22), and DNS (53) at the same time."
+            ],
+            example: "Port 443 = HTTPS web, Port 22 = SSH, Port 53 = DNS, Port 3389 = Windows RDP."
+          },
+          {
+            name: "Frames, Packets, Segments & Datagrams",
+            theory: [
+              "Each layer of the network stack names its Protocol Data Unit (PDU) differently so engineers know which header is being processed:",
+              "Segment = Layer 4 TCP unit (adds ports & sequence numbers). Datagram = Layer 4 UDP unit (lightweight 8-byte header). Packet = Layer 3 IP unit (adds Src/Dst IP & TTL). Frame = Layer 2 Ethernet unit (adds Src/Dst MAC & CRC error-check trailer)."
+            ],
+            analogy: "Segment is the packed box, Packet is the box with a city shipping label, and Frame is the local delivery van carrying it to the next corner."
+          }
+        ]
       },
       {
         title: "Performance Physics: Bandwidth, Throughput, Latency, Jitter & Duplex",
@@ -229,6 +330,32 @@ window.NetPortal.Modules.push(
         how: "Total one-way delay = `Serialization (Size / Bandwidth) + Propagation (Distance / SignalSpeed) + Queuing + Processing`. In silica fiber, light travels at `~204,000 km/s` (`~4.9 us/km`). Full Duplex uses separate TX/RX channels for simultaneous bidirectional flow (0 collisions), whereas Half Duplex (legacy hubs, Wi-Fi RF) allows only one transmitter at a time.",
         realWorld: "VoIP SLA targets: One-way latency < 150 ms, Jitter < 30 ms, Loss < 1%. A duplex mismatch (one side Full, one side Half) triggers late collisions and collapses a 1G/100M link to ~1-3 Mbps.",
         commonMistakes: "Ignoring the Bandwidth-Delay Product (BDP). Even with 0% loss, a 64 KB TCP window over a 100 ms link caps throughput at ~5.24 Mbps regardless of whether the link is 100M or 10G!",
+        subTopics: [
+          {
+            name: "Bandwidth vs Throughput",
+            theory: [
+              "Bandwidth is the theoretical maximum bit rate of a link (e.g., 1,000 Mbps on Gigabit Ethernet). Throughput is the actual rate of successful data delivery measured in real life.",
+              "Throughput is always lower than Bandwidth due to protocol headers (Ethernet/IP/TCP overhead), Wi-Fi half-duplex contention, packet loss retransmissions, and TCP window limits."
+            ],
+            example: "A 1 Gbps Ethernet link typically delivers ~941 Mbps max TCP payload goodput; a 1 Gbps Wi-Fi 6 link often delivers ~500-700 Mbps real throughput."
+          },
+          {
+            name: "Latency, Jitter & Packet Loss",
+            theory: [
+              "Latency (often measured as Round-Trip Time, RTT) is the time in milliseconds for a packet to go from source to destination and back. Jitter is the variation in arrival delay between consecutive packets.",
+              "Packet Loss is the % of packets dropped before arriving (from damaged cables, RF noise, or full router buffers). High jitter (>30 ms) makes VoIP audio sound choppy; even 1-2% packet loss slashes TCP throughput dramatically."
+            ],
+            exercise: "Run `ping -n 10 1.1.1.1` on Windows CMD and inspect the min/avg/max RTT (jitter is the spread between min and max) and loss %."
+          },
+          {
+            name: "Full Duplex vs Half Duplex",
+            theory: [
+              "Full Duplex allows a device to send and receive simultaneously on separate wire pairs (or fiber strands), achieving 0 collisions and full bidirectional capacity.",
+              "Half Duplex only allows one device to transmit at a time (like a walkie-talkie). Wi-Fi radio waves are always Half Duplex (CSMA/CA), whereas modern switched Ethernet is Full Duplex."
+            ],
+            troubleshoot: "A duplex mismatch (one port Full, one Half) causes late collisions and drops a 1G link to ~2 Mbps!"
+          }
+        ],
         workedExample: {
           title: "Calculating Serialization Delay & Bandwidth-Delay Product (BDP)",
           steps: [
@@ -344,6 +471,65 @@ window.NetPortal.Modules.push(
         how: "Each layer communicates logically with its peer layer on the remote machine by encapsulating data downward via Service Access Points (SAPs). On the receiver, demultiplexing fields (`EtherType`, `IP Protocol`, `Port`) tell each layer which upper protocol receives the payload.",
         realWorld: "In the Windows network stack: L1/L2 live in the NIC hardware + NDIS driver; L3/L4 live in the `tcpip.sys` kernel driver; L5/L6/L7 live in user-space libraries (Schannel TLS + Browser/App).",
         commonMistakes: "Treating OSI L5/L6/L7 as 3 separate packets or headers on the wire. In TCP/IP, HTTP + TLS + Session cookies all sit inside the L4 TCP payload.",
+        subTopics: [
+          {
+            name: "L7 Application",
+            theory: [
+              "Layer 7 is closest to the end user. It does NOT mean Chrome or Outlook themselves; it means the network protocols those apps call (HTTP/HTTPS, DNS, DHCP, SMTP, SSH, SNMP).",
+              "It identifies communication partners, checks resource availability, and formats application requests (such as `GET /index.html`)."
+            ],
+            example: "HTTP 404/500 errors, DNS `NXDOMAIN`, and SMTP bounce messages are Layer 7 issues.",
+            troubleshoot: "Test with `Resolve-DnsName` (DNS) or browser DevTools Network tab (HTTP status codes)."
+          },
+          {
+            name: "L6 Presentation",
+            theory: [
+              "Layer 6 acts as the translator and security wrapper. It ensures data sent by one system can be read by another regardless of internal architecture.",
+              "Key duties: character encoding (UTF-8, ASCII), data serialization/formatting (JSON, XML, JPEG), compression (Gzip, Brotli), and cryptographic encryption/decryption (TLS/SSL)."
+            ],
+            example: "When your browser negotiates TLS 1.3 cipher suites and verifies an X.509 certificate before sending HTTPS data, that maps to Presentation."
+          },
+          {
+            name: "L5 Session",
+            theory: [
+              "Layer 5 establishes, manages, synchronizes (checkpoints), and terminates logical conversations ('sessions') between two applications.",
+              "If a large file transfer or RPC call drops mid-stream, session checkpoints allow resuming rather than restarting from byte 0."
+            ],
+            example: "NetBIOS sessions, Windows SMB file share sessions, SIP call setups, and SQL database sessions."
+          },
+          {
+            name: "L4 Transport",
+            theory: [
+              "Layer 4 provides end-to-end process-to-process delivery using 16-bit port numbers (0-65535). PDU: Segment (TCP) or Datagram (UDP).",
+              "TCP guarantees reliable, ordered delivery with sequence numbers, ACKs, retransmissions, and flow/congestion control. UDP sends lightweight 8-byte datagrams with minimal delay for DNS, DHCP, and VoIP."
+            ],
+            troubleshoot: "Blocked firewall ports, TCP `RST` (Connection Refused), and slow retransmissions live at Layer 4."
+          },
+          {
+            name: "L3 Network",
+            theory: [
+              "Layer 3 provides logical addressing (IPv4/IPv6) and path selection (routing) across interconnected networks. PDU: Packet.",
+              "Routers inspect the destination IP against their routing table (Longest Prefix Match), decrement TTL by 1, and forward packets hop-by-hop toward the destination subnet."
+            ],
+            troubleshoot: "Wrong subnet mask, missing default gateway, `TTL Expired in Transit`, or missing return routes."
+          },
+          {
+            name: "L2 Data Link",
+            theory: [
+              "Layer 2 delivers frames hop-by-hop across a single local link using 48-bit MAC addresses and detects transmission errors via a 32-bit CRC Frame Check Sequence (FCS). PDU: Frame.",
+              "Subdivided into LLC (Logical Link Control, 802.2) and MAC (Media Access Control, 802.3 Ethernet / 802.11 Wi-Fi). Switches, Bridges, NICs, and APs operate here."
+            ],
+            troubleshoot: "Duplex mismatch, wrong VLAN, bad MAC table entry, or CRC frame errors."
+          },
+          {
+            name: "L1 Physical",
+            theory: [
+              "Layer 1 defines the physical medium and raw bit signaling (PDU: Bits): electrical voltages on Cat6a copper, infrared laser pulses in single-mode/multimode fiber, or RF waves on Wi-Fi.",
+              "Specifies cable pinouts, connectors (RJ-45, LC fiber), SFP transceivers, bit rates, and line coding (PAM-5, NRZ)."
+            ],
+            troubleshoot: "Unplugged patch cable, no link light, dirty fiber connector, or weak Wi-Fi signal."
+          }
+        ],
         table: {
           headers: ["Layer", "PDU", "Core Function & Internal Action", "Protocols & Devices", "Troubleshooting Focus"],
           rows: [
@@ -546,6 +732,32 @@ window.NetPortal.Modules.push(
         how: "RSTP elects one **Root Bridge** (lowest Bridge ID = Priority + MAC), picks one **Root Port** per non-root switch, one **Designated Port** per link, and puts redundant loops into **Alternate/Discarding** state. Port states simplify to `Discarding -> Learning -> Forwarding`, converging in <1-2s via Proposal/Agreement handshakes.",
         realWorld: "Always enable `spanning-tree portfast` + `bpduguard` on user access ports (never on switch-to-switch trunks!) so laptops skip 30s delays while rogue switches plugged into wall jacks get err-disabled.",
         commonMistakes: "Leaving STP Root Bridge priority at default `32768` everywhere - an old dusty access switch with the lowest MAC address accidentally becomes Root Bridge, dragging all campus traffic through 1G edge closets!",
+        subTopics: [
+          {
+            name: "VLANs, Access & 802.1Q Trunks",
+            theory: [
+              "A VLAN (Virtual LAN) partitions one physical switch into multiple isolated Layer 2 broadcast domains. Access ports carry 1 untagged VLAN to an endpoint; Trunk ports carry many VLANs between switches by inserting a 4-byte 802.1Q tag (TPID `0x8100` + 12-bit VLAN ID 1-4094).",
+              "One VLAN on a trunk (the Native VLAN) travels untagged. Always change Native VLAN away from default VLAN 1 to an unused VLAN (e.g., 999) on both ends of a trunk to prevent mismatch leaks."
+            ],
+            example: "HR (VLAN 20) and Finance (VLAN 30) share the same floor switch hardware, yet Finance ARP broadcasts never reach HR PCs."
+          },
+          {
+            name: "STP vs RSTP (Loop Prevention)",
+            theory: [
+              "Redundant switch cables create physical loops. Because Ethernet has no TTL counter, a single broadcast frame loops forever, saturating 100% bandwidth and CPU in milliseconds (Broadcast Storm).",
+              "Classic STP (802.1D) takes 30-50 seconds to converge (Blocking -> Listening -> Learning -> Forwarding). Rapid STP (802.1w) simplifies states to Discarding -> Learning -> Forwarding and converges in <1-2 seconds using active Proposal/Agreement handshakes."
+            ],
+            troubleshoot: "Check `show spanning-tree` to verify which switch is Root Bridge and which uplink port is `BLK` (Alternate/Discarding)."
+          },
+          {
+            name: "LACP & Port Security",
+            theory: [
+              "LACP (IEEE 802.3ad) dynamically negotiates and bundles 2 to 8 physical links into one logical Port-Channel, increasing aggregate bandwidth and surviving single-cable failures without STP recalculation.",
+              "Port Security restricts which MAC addresses (and how many, e.g. `maximum 2`) can connect to an access port, preventing rogue switches or MAC flooding attacks."
+            ],
+            example: "Dual 10G fiber uplinks bonded via LACP give 20 Gbps aggregate capacity with sub-second hardware failover."
+          }
+        ],
         techDeepDive: [
           { label: "STP Root Bridge & Path Tie-Breakers", detail: "Lowest Bridge ID (Priority + Sys-ID-Ext + Base MAC) wins Root Bridge. Non-root switches pick Root Port via: (1) Lowest Root Path Cost (10G=2, 1G=4, 100M=19), (2) Lowest Sender Bridge ID, (3) Lowest Sender Port ID." },
           { label: "Root Guard & Loop Guard", detail: "Root Guard prevents a downstream switch from claiming Root Bridge (`root-inconsistent`); Loop Guard prevents Alternate/Blocked ports from becoming Forwarding if unidirectional fiber cuts stop BPDUs." },
