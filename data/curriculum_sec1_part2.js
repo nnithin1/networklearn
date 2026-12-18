@@ -107,6 +107,14 @@ window.NetPortal.Modules.push(
         commonMistakes: "Allocating a `/30` at `.0-.3` first and then trying to put a `/26` at `.4` - invalid! A `/26` can ONLY start at `.0, .64, .128, or .192`.",
         subTopics: [
           {
+            name: "Public vs Private & Static vs Dynamic",
+            theory: [
+              "Public IPs are globally unique addresses assigned by IANA/RIRs and routed across the Internet. Private IPs (RFC 1918: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`) are reused freely inside homes and companies and require NAT to reach the Internet.",
+              "Static IP addressing is manually configured on infrastructure that must never change IP (routers, firewalls, servers, printers). Dynamic IP addressing uses DHCP (or SLAAC) to lease temporary IPs automatically to laptops, phones, and workstations."
+            ],
+            example: "Office servers in VLAN 60 get Static IPs (or DHCP Reservations); employee laptops in VLAN 10/40 get Dynamic DHCP leases."
+          },
+          {
             name: "Default Gateways & Local vs Remote",
             theory: [
               "Every host needs three core IPv4 settings: its IP address, Subnet Mask, and Default Gateway. When an app sends data to an IP, the OS performs a bitwise AND (`SrcIP & Mask` vs `DstIP & Mask`).",

@@ -434,6 +434,40 @@ window.NetPortal.Modules.push(
         theory: [
           "Defense-in-Depth combines five defensive layers: (1) Physical/L2 Access Control (802.1X NAC, Port Security, DHCP Snooping, DAI), (2) Network Segmentation (VLANs, VRFs, Internal Firewalls), (3) Perimeter & Inspection (NGFW, IPS, DMZ), (4) Encryption in Transit (TLS 1.3, IPsec, SSHv2), and (5) Continuous Visibility (Syslog, NetFlow, SIEM alerts)."
         ],
+        subTopics: [
+          {
+            name: "Firewalls, Stateful Inspection & ACLs",
+            theory: [
+              "Stateless ACLs inspect each packet's IP/Port in isolation top-to-bottom until first match. Stateful Firewalls track active TCP/UDP sessions in memory so legitimate return packets are automatically permitted.",
+              "Next-Gen Firewalls (NGFWs) inspect up to Layer 7 (App-ID, URL filtering, TLS inspection) to catch attacks hidden inside allowed ports like TCP 443."
+            ],
+            troubleshoot: "Watch for shadowed rules (a broad Deny placed above a specific Permit) and asymmetric return paths breaking stateful inspection."
+          },
+          {
+            name: "IDS vs IPS",
+            theory: [
+              "An IDS (Intrusion Detection System) sits out-of-band on a mirrored switch SPAN/TAP port, analyzing copies of traffic and generating SIEM alerts without blocking.",
+              "An IPS (Intrusion Prevention System) sits inline in the traffic path, actively dropping exploits, SQL injections, and known malware payloads in real time."
+            ],
+            example: "NGFWs typically run inline IPS signatures on all Untrust-to-DMZ and Trust-to-Untrust policies."
+          },
+          {
+            name: "IPsec & SSL/TLS VPNs",
+            theory: [
+              "Site-to-Site IPsec VPNs link branch offices to HQ/Cloud over the Internet using IKEv2 (UDP 500/4500) + ESP (IP Proto 50) AES-GCM encryption.",
+              "Remote-Access SSL/TLS VPNs (TCP/UDP 443) and WireGuard create encrypted tunnels from employee laptops directly into corporate apps."
+            ],
+            troubleshoot: "Verify matching IKEv2 encryption/hash/DH proposals and clamp TCP MSS to ~1360 bytes on tunnel interfaces."
+          },
+          {
+            name: "Segmentation, Zero Trust & 802.1X NAC",
+            theory: [
+              "Network Segmentation isolates departments, IoT, Guest Wi-Fi, and Servers into separate VLANs/Zones so a single infected laptop cannot scan the entire company.",
+              "802.1X NAC authenticates devices via EAP + RADIUS before unlocking switch/Wi-Fi ports, while Zero Trust verifies user identity, MFA, and device health per application session."
+            ],
+            example: "An unpatched contractor laptop fails NAC posture check and is quarantined onto a restricted remediation VLAN."
+          }
+        ],
         techDeepDive: [
           { label: "Layer 2 Attacks & Switch Mitigations", detail: "MAC Flooding (CAM overflow -> Port Security max-MAC limit); ARP Spoofing (-> Dynamic ARP Inspection); Rogue DHCP (-> DHCP Snooping trust); VLAN Hopping double-tagging / DTP (-> `switchport nonegotiate` + dedicated unused Native VLAN)." }
         ]

@@ -317,12 +317,19 @@
   };
 
   NP.Modules.forEach((mod) => {
+    if (mod.id === "s1-m1") return; // Keep Module 1 beginner-friendly
     const e = ENRICHMENTS[mod.id];
     if (!e || !mod.concepts || !mod.concepts.length) return;
     const targetConcept = mod.concepts[mod.concepts.length - 1];
-    if (e.headerFields) targetConcept.headerFields = e.headerFields;
-    if (e.techDeepDive) targetConcept.techDeepDive = e.techDeepDive;
-    if (e.cliTitle) targetConcept.cliTitle = e.cliTitle;
-    if (e.cliExample) targetConcept.cliExample = e.cliExample;
+    if (e.headerFields && !targetConcept.headerFields) {
+      targetConcept.headerFields = e.headerFields;
+    }
+    if (e.techDeepDive) {
+      const existing = targetConcept.techDeepDive || [];
+      const seen = new Set(existing.map((x) => x.label));
+      targetConcept.techDeepDive = existing.concat(e.techDeepDive.filter((x) => !seen.has(x.label)));
+    }
+    if (e.cliTitle && !targetConcept.cliTitle) targetConcept.cliTitle = e.cliTitle;
+    if (e.cliExample && !targetConcept.cliExample) targetConcept.cliExample = e.cliExample;
   });
 })();
