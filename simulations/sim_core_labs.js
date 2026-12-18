@@ -1,5 +1,5 @@
 /* ==========================================================================
-   NetSphere Academy — Complete Suite of Interactive Networking Simulators
+   NetSphere Academy - Complete Suite of Interactive Networking Simulators
    ========================================================================== */
 window.NetPortal = window.NetPortal || {};
 
@@ -80,7 +80,7 @@ window.NetPortal = window.NetPortal || {};
     // 0..6 sender down, 7 link, 8..14 receiver up
     let animStep = 0;
     let timer = null;
-    let speedMs = 900;
+    let speedMs = 1800;
 
     function getAnimPhase(step) {
       if (step <= 6) {
@@ -116,14 +116,14 @@ window.NetPortal = window.NetPortal || {};
               <p>Click any layer to inspect protocols &amp; headers, or Play encapsulation/decapsulation from Sender to Receiver.</p>
             </div>
             <div class="sim-controls">
-              <button class="sim-btn primary" id="osi-play">${timer ? "⏸ Pause" : "▶ Play"}</button>
-              <button class="sim-btn" id="osi-prev">◀ Step</button>
-              <button class="sim-btn" id="osi-next">Step ▶</button>
-              <button class="sim-btn" id="osi-reset">↺ Reset</button>
+              <button class="sim-btn primary" id="osi-play">${timer ? "Pause" : "Play"}</button>
+              <button class="sim-btn" id="osi-prev">Prev Step</button>
+              <button class="sim-btn" id="osi-next">Next Step</button>
+              <button class="sim-btn" id="osi-reset">Reset</button>
               <select class="sim-select" id="osi-speed">
-                <option value="1400" ${speedMs === 1400 ? "selected" : ""}>0.5x</option>
-                <option value="900" ${speedMs === 900 ? "selected" : ""}>1x</option>
-                <option value="450" ${speedMs === 450 ? "selected" : ""}>2x</option>
+                <option value="2800" ${speedMs === 2800 ? "selected" : ""}>0.5x</option>
+                <option value="1800" ${speedMs === 1800 ? "selected" : ""}>1x</option>
+                <option value="900" ${speedMs === 900 ? "selected" : ""}>2x</option>
               </select>
             </div>
           </div>
@@ -132,7 +132,7 @@ window.NetPortal = window.NetPortal || {};
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start;">
               <!-- Sender Stack -->
               <div>
-                <div style="font-size:0.76rem;font-weight:700;text-transform:uppercase;color:var(--cyan-400);margin-bottom:8px;">Sender Stack (Encapsulates Down ↓)</div>
+                <div style="font-size:0.76rem;font-weight:700;text-transform:uppercase;color:var(--cyan-400);margin-bottom:8px;">Sender Stack (Encapsulates Down v)</div>
                 <div style="display:flex;flex-direction:column;gap:5px;">
                   ${layers.map((l) => {
                     const isActive = animStep <= 6 && phase.layerNum === l.num;
@@ -149,7 +149,7 @@ window.NetPortal = window.NetPortal || {};
 
               <!-- Receiver Stack -->
               <div>
-                <div style="font-size:0.76rem;font-weight:700;text-transform:uppercase;color:var(--purple-400);margin-bottom:8px;">Receiver Stack (Decapsulates Up ↑)</div>
+                <div style="font-size:0.76rem;font-weight:700;text-transform:uppercase;color:var(--purple-400);margin-bottom:8px;">Receiver Stack (Decapsulates Up ^)</div>
                 <div style="display:flex;flex-direction:column;gap:5px;">
                   ${layers.map((l) => {
                     const isActive = animStep >= 8 && phase.layerNum === l.num;
@@ -165,7 +165,7 @@ window.NetPortal = window.NetPortal || {};
 
               <!-- Selected Layer Deep Inspector -->
               <div class="callout tech" style="margin:0;">
-                <div class="callout-label">Layer ${activeL.num} Inspector — ${activeL.name}</div>
+                <div class="callout-label">Layer ${activeL.num} Inspector - ${activeL.name}</div>
                 <div style="font-size:0.85rem;margin-bottom:6px;"><strong>What it does:</strong> ${activeL.what}</div>
                 <div style="font-size:0.84rem;margin-bottom:6px;"><strong>Why it exists:</strong> ${activeL.why}</div>
                 <div style="font-size:0.82rem;margin-bottom:6px;"><strong>Protocols:</strong> <code>${activeL.protocols}</code></div>
@@ -178,7 +178,7 @@ window.NetPortal = window.NetPortal || {};
             <!-- Live Encapsulation Wire View -->
             <div style="margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--bg-surface-2);border:1px solid var(--border);">
               <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-                <span class="sim-step-badge">${phase.side} • Step ${animStep + 1} / 15</span>
+                <span class="sim-step-badge">${phase.side} | Step ${animStep + 1} / 15</span>
                 <span style="font-size:0.82rem;color:var(--text-secondary);">${phase.desc}</span>
               </div>
               <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
@@ -315,7 +315,7 @@ window.NetPortal = window.NetPortal || {};
         }
       }
 
-      // Step 3: Same VLAN — Check MAC table for destination
+      // Step 3: Same VLAN - Check MAC table for destination
       const knownDst = macTable.find((e) => e.mac === dst.mac && e.vlan === dst.vlan);
       if (knownDst) {
         activeHighlight = [src.port, knownDst.port];
@@ -343,8 +343,8 @@ window.NetPortal = window.NetPortal || {};
               <select class="sim-select" id="sw-dst">
                 ${pcs.map((p) => `<option value="${p.id}" ${p.id === dstId ? "selected" : ""}>To: ${p.id} (VLAN ${p.vlan})</option>`).join("")}
               </select>
-              <button class="sim-btn primary" id="sw-send">▶ Send Frame</button>
-              <button class="sim-btn" id="sw-clear">↺ Clear MAC Table</button>
+              <button class="sim-btn primary" id="sw-send">Send Frame</button>
+              <button class="sim-btn" id="sw-clear">Reset Clear MAC Table</button>
             </div>
           </div>
 
@@ -375,7 +375,7 @@ window.NetPortal = window.NetPortal || {};
                   <text x="${(x + 430 + (idx - 1.5) * 70) / 2}" y="190" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-family="monospace">${p.port} (V${p.vlan})</text>
                   <g transform="translate(${x},${y})">
                     ${NP.SimEngine.deviceIconSVG("pc")}
-                    <text y="32" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="700">${p.id} — VLAN ${p.vlan}</text>
+                    <text y="32" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="700">${p.id} - VLAN ${p.vlan}</text>
                     <text y="45" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="monospace">${p.mac}</text>
                   </g>
                 `;
@@ -414,7 +414,7 @@ window.NetPortal = window.NetPortal || {};
                   <tr><th>Switch MAC Address Table (CAM)</th><th>Port</th><th>VLAN ID</th><th>Type</th></tr>
                 </thead>
                 <tbody>
-                  ${macTable.length === 0 ? `<tr><td colspan="4" style="text-align:center;color:var(--text-muted)">MAC table is empty — send a frame to watch dynamic learning!</td></tr>` :
+                  ${macTable.length === 0 ? `<tr><td colspan="4" style="text-align:center;color:var(--text-muted)">MAC table is empty - send a frame to watch dynamic learning!</td></tr>` :
                     macTable.map((e) => `<tr><td><code>${e.mac}</code></td><td><code>${e.port}</code></td><td>VLAN ${e.vlan}</td><td>Dynamic</td></tr>`).join("")}
                 </tbody>
               </table>
@@ -465,8 +465,8 @@ window.NetPortal = window.NetPortal || {};
     const challenges = [
       { level: "Beginner", prompt: "Given 192.168.1.0/24, how many usable host IP addresses are available?", answer: "254", hint: "2^(32-24) - 2 = 2^8 - 2 = 254 (subtract network & broadcast)." },
       { level: "Beginner", prompt: "What is the subnet mask in dotted-decimal for /26?", answer: "255.255.255.192", hint: "26 ones = 11111111.11111111.11111111.11000000 -> last octet 128+64 = 192." },
-      { level: "Intermediate", prompt: "What is the Network Address for host 10.20.30.145/28?", answer: "10.20.30.144", hint: "/28 has block size 16 in the 4th octet. Multiples of 16: 128, 144, 160. 145 falls in 144–159." },
-      { level: "Intermediate", prompt: "What is the Broadcast Address for 172.16.45.200/25?", answer: "172.16.45.255", hint: "/25 splits /24 into two halves: .0–.127 and .128–.255. 200 is in the second half." },
+      { level: "Intermediate", prompt: "What is the Network Address for host 10.20.30.145/28?", answer: "10.20.30.144", hint: "/28 has block size 16 in the 4th octet. Multiples of 16: 128, 144, 160. 145 falls in 144-159." },
+      { level: "Intermediate", prompt: "What is the Broadcast Address for 172.16.45.200/25?", answer: "172.16.45.255", hint: "/25 splits /24 into two halves: .0-.127 and .128-.255. 200 is in the second half." },
       { level: "Advanced", prompt: "For VLSM: You need a subnet for 50 hosts starting at 192.168.50.0. What CIDR prefix gives the smallest sufficient subnet?", answer: "/26", hint: "/27 gives 30 hosts (too small); /26 gives 62 usable hosts (fits 50 hosts)." }
     ];
 
@@ -530,7 +530,7 @@ window.NetPortal = window.NetPortal || {};
             ${!valid ? `<div class="callout warn"><div class="callout-label">Invalid IPv4</div>Please enter a valid dotted-decimal IPv4 address (e.g., 192.168.10.75).</div>` : `
               <div style="margin-bottom:14px;padding:12px;border-radius:10px;background:var(--bg-surface-2);border:1px solid var(--border);overflow-x:auto;">
                 <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:6px;">
-                  32-Bit Binary Split: <span style="color:#93c5fd">■ Network Bits (${cidr})</span> &nbsp;|&nbsp; <span style="color:#6ee7b7">■ Host Bits (${hostBits})</span>
+                  32-Bit Binary Split: <span style="color:#93c5fd"># Network Bits (${cidr})</span> &nbsp;|&nbsp; <span style="color:#6ee7b7"># Host Bits (${hostBits})</span>
                 </div>
                 <div style="white-space:nowrap;">${bitHtml}</div>
               </div>
@@ -538,7 +538,7 @@ window.NetPortal = window.NetPortal || {};
               <div class="stats-grid" style="margin-bottom:16px;">
                 <div class="stat-card"><div class="stat-label">Network Address</div><div class="stat-value" style="font-size:1.15rem;color:var(--blue-400)">${intToIp(netInt)}/${cidr}</div><div class="stat-sub">${intToBinaryOctets(netInt)}</div></div>
                 <div class="stat-card"><div class="stat-label">Subnet Mask</div><div class="stat-value" style="font-size:1.15rem">${intToIp(maskInt)}</div><div class="stat-sub">Wildcard: ${intToIp(wildcardInt)}</div></div>
-                <div class="stat-card"><div class="stat-label">Usable Host Range</div><div class="stat-value" style="font-size:1.05rem;color:var(--emerald-400)">${firstUsable} – ${lastUsable}</div><div class="stat-sub">${usableHosts.toLocaleString()} usable hosts</div></div>
+                <div class="stat-card"><div class="stat-label">Usable Host Range</div><div class="stat-value" style="font-size:1.05rem;color:var(--emerald-400)">${firstUsable} - ${lastUsable}</div><div class="stat-sub">${usableHosts.toLocaleString()} usable hosts</div></div>
                 <div class="stat-card"><div class="stat-label">Broadcast Address</div><div class="stat-value" style="font-size:1.15rem;color:var(--amber-400)">${intToIp(bcastInt)}</div><div class="stat-sub">Total block size: ${totalAddrs.toLocaleString()} IPs</div></div>
               </div>
             `}
@@ -546,10 +546,10 @@ window.NetPortal = window.NetPortal || {};
             <!-- Interactive Subnetting Challenge -->
             <div class="callout tech">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-                <div class="callout-label" style="margin:0;">Subnetting Drill (${challengeIdx + 1}/${challenges.length} — ${ch.level})</div>
+                <div class="callout-label" style="margin:0;">Subnetting Drill (${challengeIdx + 1}/${challenges.length} - ${ch.level})</div>
                 <div style="display:flex;gap:6px;">
-                  <button class="sim-btn" id="sub-ch-prev">◀</button>
-                  <button class="sim-btn" id="sub-ch-next">▶</button>
+                  <button class="sim-btn" id="sub-ch-prev"><</button>
+                  <button class="sim-btn" id="sub-ch-next">></button>
                 </div>
               </div>
               <div style="font-weight:600;margin-bottom:10px;">${escapeHtml(ch.prompt)}</div>
@@ -589,9 +589,9 @@ window.NetPortal = window.NetPortal || {};
         const val = container.querySelector("#sub-ch-input").value.trim();
         challengeAnswer = val;
         if (val.toLowerCase() === ch.answer.toLowerCase()) {
-          challengeFeedback = `<span style="color:var(--emerald-400);font-weight:700;">✓ Correct!</span> ${escapeHtml(ch.hint)}`;
+          challengeFeedback = `<span style="color:var(--emerald-400);font-weight:700;">OK Correct!</span> ${escapeHtml(ch.hint)}`;
         } else {
-          challengeFeedback = `<span style="color:var(--rose-400);font-weight:700;">✗ Not quite.</span> Expected <code>${escapeHtml(ch.answer)}</code>. Hint: ${escapeHtml(ch.hint)}`;
+          challengeFeedback = `<span style="color:var(--rose-400);font-weight:700;">X Not quite.</span> Expected <code>${escapeHtml(ch.answer)}</code>. Hint: ${escapeHtml(ch.hint)}`;
         }
         draw();
       });
@@ -642,7 +642,7 @@ window.NetPortal = window.NetPortal || {};
       if (simulateLoss) {
         steps.push(
           {
-            title: "4. Data Segment Sent — LOST in Transit!",
+            title: "4. Data Segment Sent - LOST in Transit!",
             packetType: "tcp",
             packetLabel: "PSH,ACK Len=1460 [DROPPED]",
             from: "client",
@@ -767,14 +767,14 @@ window.NetPortal = window.NetPortal || {};
         nodes: [
           { id: "client", x: 120, y: 120, type: "laptop", label: "New Client", sublabel: "0.0.0.0 (No IP yet)", info: "Client boots up without an IPv4 address and broadcasts a DHCP Discover." },
           { id: "sw", x: 410, y: 120, type: "switch", label: "Access Switch", sublabel: "VLAN 10 Broadcast", info: "Floods Layer 2 broadcast FF:FF:FF:FF:FF:FF within the local VLAN." },
-          { id: "dhcp", x: 700, y: 120, type: "server", label: "DHCP Server", sublabel: "10.10.10.2:67", info: "Manages IP pool 10.10.10.50–10.10.10.200, gateway, DNS, and lease timers." }
+          { id: "dhcp", x: 700, y: 120, type: "server", label: "DHCP Server", sublabel: "10.10.10.2:67", info: "Manages IP pool 10.10.10.50-10.10.10.200, gateway, DNS, and lease timers." }
         ],
         links: [{ from: "client", to: "sw", label: "Gi0/1" }, { from: "sw", to: "dhcp", label: "Gi0/24" }],
         steps: [
-          { title: "D — DHCP Discover (Broadcast)", packetType: "udp", packetLabel: "DHCP DISCOVER", from: "client", to: "dhcp", detail: "Client sends UDP Src 0.0.0.0:68 -> Dst 255.255.255.255:67 asking 'Is any DHCP server out there?'", headers: { "Dst MAC": "FF:FF:FF:FF:FF:FF", "Src/Dst IP": "0.0.0.0 -> 255.255.255.255", "UDP Ports": "68 -> 67" } },
-          { title: "O — DHCP Offer", packetType: "udp", packetLabel: "DHCP OFFER (10.10.10.55)", from: "dhcp", to: "client", detail: "DHCP server reserves 10.10.10.55/24 and offers IP, Gateway (10.10.10.1), DNS (10.10.10.2), and 24h lease.", headers: { "Offered IP": "10.10.10.55/24", "Gateway": "10.10.10.1", "DNS": "10.10.10.2" } },
-          { title: "R — DHCP Request (Broadcast)", packetType: "udp", packetLabel: "DHCP REQUEST", from: "client", to: "dhcp", detail: "Client formally requests the offered IP (10.10.10.55) via broadcast so any other DHCP servers can release their offers.", headers: { "Requested IP": "10.10.10.55", "Server ID": "10.10.10.2" } },
-          { title: "A — DHCP Acknowledge (ACK)", packetType: "udp", packetLabel: "DHCP ACK (Lease Bound)", from: "dhcp", to: "client", detail: "Server confirms the lease! Client configures NIC with 10.10.10.55/24 and performs Gratuitous ARP to check for IP conflicts.", headers: { "Lease Time": "86400s (24h)", "Status": "IP Bound to NIC" } }
+          { title: "D - DHCP Discover (Broadcast)", packetType: "udp", packetLabel: "DHCP DISCOVER", from: "client", to: "dhcp", detail: "Client sends UDP Src 0.0.0.0:68 -> Dst 255.255.255.255:67 asking 'Is any DHCP server out there?'", headers: { "Dst MAC": "FF:FF:FF:FF:FF:FF", "Src/Dst IP": "0.0.0.0 -> 255.255.255.255", "UDP Ports": "68 -> 67" } },
+          { title: "O - DHCP Offer", packetType: "udp", packetLabel: "DHCP OFFER (10.10.10.55)", from: "dhcp", to: "client", detail: "DHCP server reserves 10.10.10.55/24 and offers IP, Gateway (10.10.10.1), DNS (10.10.10.2), and 24h lease.", headers: { "Offered IP": "10.10.10.55/24", "Gateway": "10.10.10.1", "DNS": "10.10.10.2" } },
+          { title: "R - DHCP Request (Broadcast)", packetType: "udp", packetLabel: "DHCP REQUEST", from: "client", to: "dhcp", detail: "Client formally requests the offered IP (10.10.10.55) via broadcast so any other DHCP servers can release their offers.", headers: { "Requested IP": "10.10.10.55", "Server ID": "10.10.10.2" } },
+          { title: "A - DHCP Acknowledge (ACK)", packetType: "udp", packetLabel: "DHCP ACK (Lease Bound)", from: "dhcp", to: "client", detail: "Server confirms the lease! Client configures NIC with 10.10.10.55/24 and performs Gratuitous ARP to check for IP conflicts.", headers: { "Lease Time": "86400s (24h)", "Status": "IP Bound to NIC" } }
         ]
       } : {
         id: "arp-sim",
@@ -867,7 +867,7 @@ window.NetPortal = window.NetPortal || {};
                       <td>${r.proto}</td>
                       <td>AD ${r.ad} / Metric ${r.metric}</td>
                       <td>${r.nextHop}</td>
-                      <td>${isWin ? `<strong style="color:var(--emerald-400)">✓ SELECTED (Longest /${r.len})</strong>` : (r.matched ? `<span style="color:var(--amber-400)">Matched (shorter /${r.len})</span>` : `<span style="color:var(--text-muted)">No match</span>`)}</td>
+                      <td>${isWin ? `<strong style="color:var(--emerald-400)">OK SELECTED (Longest /${r.len})</strong>` : (r.matched ? `<span style="color:var(--amber-400)">Matched (shorter /${r.len})</span>` : `<span style="color:var(--text-muted)">No match</span>`)}</td>
                     </tr>`;
                   }).join("")}
                 </tbody>
@@ -991,7 +991,7 @@ window.NetPortal = window.NetPortal || {};
       subtitle: "Follow a cold-cache lookup for www.example.com from Browser -> Resolver -> Root -> TLD -> Authoritative.",
       width: 860, height: 280,
       nodes: [
-        { id: "pc", x: 95, y: 150, type: "laptop", label: "Browser/OS", sublabel: "Stub Resolver", info: "Checks browser cache, OS cache, and /etc/hosts before querying the recursive resolver." },
+        { id: "pc", x: 95, y: 150, type: "laptop", label: "Browser/OS", sublabel: "Stub Resolver", info: "Checks browser cache, OS cache, and C:\\Windows\\System32\\drivers\\etc\\hosts before querying the recursive resolver." },
         { id: "rec", x: 300, y: 150, type: "dns", label: "Recursive Resolver", sublabel: "1.1.1.1 / ISP DNS", info: "Does the heavy lifting on behalf of the client and caches results for the record's TTL." },
         { id: "root", x: 540, y: 55, type: "dns", label: "Root Server (.)", sublabel: "13 Anycast Clusters", info: "Knows the addresses of all Top-Level Domain (.com, .org, .net) servers." },
         { id: "tld", x: 740, y: 150, type: "dns", label: ".com TLD Server", sublabel: "Verisign GTLD", info: "Knows the authoritative nameservers for example.com." },
@@ -1004,14 +1004,14 @@ window.NetPortal = window.NetPortal || {};
         { from: "rec", to: "auth", label: "Query example.com" }
       ],
       steps: [
-        { title: "1. Recursive Query from Client to Resolver", packetType: "dns", packetLabel: "Query: A www.example.com?", from: "pc", to: "rec", detail: "Local caches miss. Client sends a recursive DNS query (UDP port 53, or encrypted HTTPS/443 via DoH) to 1.1.1.1." },
-        { title: "2. Resolver Queries Root Nameserver (.)", packetType: "dns", packetLabel: "Who handles .com?", from: "rec", to: "root", detail: "Resolver has a cache miss too, so it asks one of the 13 Root DNS clusters for www.example.com." },
-        { title: "3. Root Returns Referral to .com TLD Servers", packetType: "dns", packetLabel: "Referral: .com TLD NS", from: "root", to: "rec", detail: "Root doesn't know the IP of example.com, but replies with NS records & glue IPs for the .com TLD servers." },
-        { title: "4. Resolver Queries .com TLD Server", packetType: "dns", packetLabel: "Query .com TLD", from: "rec", to: "tld", detail: "Resolver asks the .com TLD server who is authoritative for example.com." },
-        { title: "5. .com TLD Returns Authoritative NS Referral", packetType: "dns", packetLabel: "NS: ns1.example.com", from: "tld", to: "rec", detail: "TLD replies: 'Ask ns1.example.com (199.43.135.53) — it owns that domain.'" },
-        { title: "6. Resolver Queries Authoritative Nameserver", packetType: "dns", packetLabel: "A www.example.com?", from: "rec", to: "auth", detail: "Resolver contacts ns1.example.com directly for the A (IPv4) or AAAA (IPv6) record." },
-        { title: "7. Authoritative Server Returns IP + TTL", packetType: "dns", packetLabel: "93.184.216.34 (TTL 3600)", from: "auth", to: "rec", detail: "Authoritative NS answers: 93.184.216.34 with TTL=3600 seconds. Resolver caches it for 1 hour." },
-        { title: "8. Final Answer Returned to Client", packetType: "dns", packetLabel: "IP: 93.184.216.34", from: "rec", to: "pc", detail: "Client receives 93.184.216.34, caches it locally, and can now open a TCP/TLS connection to the web server!" }
+        { title: "1. Recursive Query from Client to Resolver", packetType: "dns", packetLabel: "Query: A www.example.com?", from: "pc", to: "rec", detail: "Local caches miss. Client sends a recursive DNS query (UDP port 53, or encrypted HTTPS/443 via DoH) to 1.1.1.1.", headers: { "Dst Port": "UDP 53 (or DoH 443)", "RD Flag": "1 (Recursion Desired)" }, nodeStates: { pc: "Browser/OS DNS Cache: MISS\nQuerying Resolver 1.1.1.1", rec: "Received recursive query for www.example.com" } },
+        { title: "2. Resolver Queries Root Nameserver (.)", packetType: "dns", packetLabel: "Who handles .com?", from: "rec", to: "root", detail: "Resolver has a cache miss too, so it asks one of the 13 Root DNS clusters for www.example.com.", headers: { "Query": "www.example.com IN A", "RD Flag": "0 (Iterative)" }, nodeStates: { rec: "Resolver Cache: MISS\nQuerying Root Server (.)", root: "Checking Root Zone delegation for .com" } },
+        { title: "3. Root Returns Referral to .com TLD Servers", packetType: "dns", packetLabel: "Referral: .com TLD NS", from: "root", to: "rec", detail: "Root doesn't know the IP of example.com, but replies with NS records & glue IPs for the .com TLD servers.", headers: { "Authority": ".com NS a.gtld-servers.net", "Additional": "Glue A record" }, nodeStates: { root: "Returned .com TLD referral + glue IP", rec: "Cached .com TLD NS (TTL 172800s)" } },
+        { title: "4. Resolver Queries .com TLD Server", packetType: "dns", packetLabel: "Query .com TLD", from: "rec", to: "tld", detail: "Resolver asks the .com TLD server who is authoritative for example.com.", headers: { "Query": "www.example.com IN A", "Target": "a.gtld-servers.net" }, nodeStates: { rec: "Asking .com TLD for example.com NS", tld: "Looking up example.com in .com zone" } },
+        { title: "5. .com TLD Returns Authoritative NS Referral", packetType: "dns", packetLabel: "NS: ns1.example.com", from: "tld", to: "rec", detail: "TLD replies: 'Ask ns1.example.com (199.43.135.53) - it owns that domain.'", headers: { "Authority": "example.com NS ns1.example.com", "Glue": "199.43.135.53" }, nodeStates: { tld: "Returned authoritative NS referral", rec: "Learned ns1.example.com = 199.43.135.53" } },
+        { title: "6. Resolver Queries Authoritative Nameserver", packetType: "dns", packetLabel: "A www.example.com?", from: "rec", to: "auth", detail: "Resolver contacts ns1.example.com directly for the A (IPv4) or AAAA (IPv6) record.", headers: { "Query": "www.example.com IN A", "Target": "199.43.135.53:53" }, nodeStates: { rec: "Querying Authoritative NS directly", auth: "Zone lookup: www.example.com IN A" } },
+        { title: "7. Authoritative Server Returns IP + TTL", packetType: "dns", packetLabel: "93.184.216.34 (TTL 3600)", from: "auth", to: "rec", detail: "Authoritative NS answers: 93.184.216.34 with TTL=3600 seconds. Resolver caches it for 1 hour.", headers: { "AA Flag": "1 (Authoritative)", "Answer": "93.184.216.34", "TTL": "3600s" }, nodeStates: { auth: "Returned authoritative A record", rec: "Cached www.example.com -> 93.184.216.34 (TTL 3600)" } },
+        { title: "8. Final Answer Returned to Client", packetType: "dns", packetLabel: "IP: 93.184.216.34", from: "rec", to: "pc", detail: "Client receives 93.184.216.34, caches it locally, and can now open a TCP/TLS connection to the web server!", headers: { "Answer": "93.184.216.34", "RA Flag": "1 (Recursion Avail)" }, nodeStates: { rec: "Delivered final A record to client", pc: "Windows DNS Cache: www.example.com -> 93.184.216.34\nReady for TCP/TLS!" } }
       ]
     });
   }
@@ -1081,7 +1081,7 @@ window.NetPortal = window.NetPortal || {};
                 <option value="445" ${dstPort === "445" ? "selected" : ""}>TCP 445 (SMB)</option>
                 <option value="3389" ${dstPort === "3389" ? "selected" : ""}>TCP 3389 (RDP)</option>
               </select>
-              <button class="sim-btn primary" id="fw-eval">▶ Evaluate Packet</button>
+              <button class="sim-btn primary" id="fw-eval">Evaluate Packet</button>
             </div>
           </div>
 
@@ -1138,14 +1138,14 @@ window.NetPortal = window.NetPortal || {};
         { from: "dc_edge", to: "web", label: "DC Spine-Leaf" }
       ],
       steps: [
-        { title: "1. URL Parse & Browser/OS Cache Check", packetType: "http", packetLabel: "Parse URL + Cache Check", from: "laptop", to: "laptop", detail: "Browser parses scheme (https), host (www.example.com), port (443), checks HSTS preload list, browser cache, and OS DNS cache." },
-        { title: "2. DNS Resolution (If Cache Miss)", packetType: "dns", packetLabel: "DNS Query: www.example.com", from: "laptop", to: "dns", detail: "Laptop sends DNS query via Wi-Fi AP & Home Router to Recursive Resolver (1.1.1.1), which resolves www.example.com -> 93.184.216.34." },
-        { title: "3. Local vs Remote Check & ARP for Default Gateway", packetType: "arp", packetLabel: "ARP: Who has 192.168.1.1?", from: "laptop", to: "gw", detail: "93.184.216.34 is outside 192.168.1.0/24, so OS must send packets to its Default Gateway (192.168.1.1) and resolves its MAC via ARP (or NDP for IPv6)." },
-        { title: "4. TCP 3-Way Handshake + NAT Translation", packetType: "tcp", packetLabel: "TCP SYN -> 93.184.216.34:443", from: "laptop", to: "gw", detail: "Laptop initiates TCP SYN to :443. Home Router translates source IP 192.168.1.50 -> public 198.51.100.44 via NAT/PAT." },
-        { title: "5. ISP & BGP Backbone Routing to Data Center", packetType: "route", packetLabel: "BGP Best Path (DWDM Fiber)", from: "isp", to: "dc_edge", detail: "ISP and Tier-1 backbone routers use BGP routing tables to forward TCP segments as light pulses over fiber-optic trunks to the destination AS." },
-        { title: "6. Load Balancer & Web Server Complete TCP + TLS 1.3", packetType: "tcp", packetLabel: "SYN-ACK + TLS 1.3 Handshake", from: "web", to: "laptop", detail: "TCP handshake finishes, then TLS 1.3 negotiates ephemeral ECDHE keys and verifies the server's X.509 certificate before sending HTTP." },
-        { title: "7. Encrypted HTTP/2 GET / Request Sent", packetType: "http", packetLabel: "TLS[GET / HTTP/2]", from: "laptop", to: "web", detail: "Browser sends the encrypted HTTP GET request through the Wi-Fi AP, Router, ISP, Backbone, and Data Center Load Balancer." },
-        { title: "8. Server Responds 200 OK & Browser Renders Page", packetType: "http", packetLabel: "TLS[200 OK HTML/CSS/JS]", from: "web", to: "laptop", detail: "Web server returns 200 OK HTML. Browser decrypts payload, builds DOM/CSSOM, fetches sub-resources, and paints the page!" }
+        { title: "1. URL Parse & Browser/OS Cache Check", packetType: "http", packetLabel: "Parse URL + Cache Check", from: "laptop", to: "laptop", detail: "Browser parses scheme (https), host (www.example.com), port (443), checks HSTS preload list, browser cache, and Windows DNS cache.", headers: { "Scheme": "https", "Host": "www.example.com", "Port": "443" }, nodeStates: { laptop: "HSTS Check: HTTPS Enforced\nLocal DNS Cache: MISS" } },
+        { title: "2. DNS Resolution (If Cache Miss)", packetType: "dns", packetLabel: "DNS Query: www.example.com", from: "laptop", to: "dns", detail: "Laptop sends DNS query via Wi-Fi AP & Home Router to Recursive Resolver (1.1.1.1), which resolves www.example.com -> 93.184.216.34.", headers: { "Query": "A / AAAA www.example.com", "Resolved": "93.184.216.34" }, nodeStates: { laptop: "Sent DNS query to 1.1.1.1", dns: "Resolved www.example.com -> 93.184.216.34 (TTL 3600)" } },
+        { title: "3. Local vs Remote Check & ARP for Default Gateway", packetType: "arp", packetLabel: "ARP: Who has 192.168.1.1?", from: "laptop", to: "gw", detail: "93.184.216.34 is outside 192.168.1.0/24, so OS must send packets to its Default Gateway (192.168.1.1) and resolves its MAC via ARP (or NDP for IPv6).", headers: { "Subnet Check": "Remote (use GW)", "ARP Target": "192.168.1.1" }, nodeStates: { laptop: "ARP Cache: 192.168.1.1 -> 00:1C:7F:11:22:33", gw: "Replied with LAN MAC 00:1C:7F:11:22:33" } },
+        { title: "4. TCP 3-Way Handshake + NAT Translation", packetType: "tcp", packetLabel: "TCP SYN -> 93.184.216.34:443", from: "laptop", to: "gw", detail: "Laptop initiates TCP SYN to :443. Home Router translates source IP 192.168.1.50 -> public 198.51.100.44 via NAT/PAT.", headers: { "Src": "192.168.1.50:54210", "NAT": "198.51.100.44:40102" }, nodeStates: { laptop: "TCP State: SYN_SENT", gw: "PAT Table: 192.168.1.50:54210 <-> 198.51.100.44:40102" } },
+        { title: "5. ISP & BGP Backbone Routing to Data Center", packetType: "route", packetLabel: "BGP Best Path (DWDM Fiber)", from: "isp", to: "dc_edge", detail: "ISP and Tier-1 backbone routers use BGP routing tables to forward TCP segments as light pulses over fiber-optic trunks to the destination AS.", headers: { "BGP": "AS7922 -> AS3356 -> Edge", "Media": "1550nm DWDM Fiber" }, nodeStates: { isp: "Forwarded via BGP best path", backbone: "Optical DWDM transit across IXP", dc_edge: "Packet arrived at Data Center Perimeter" } },
+        { title: "6. Load Balancer & Web Server Complete TCP + TLS 1.3", packetType: "tcp", packetLabel: "SYN-ACK + TLS 1.3 Handshake", from: "web", to: "laptop", detail: "TCP handshake finishes, then TLS 1.3 negotiates ephemeral ECDHE keys and verifies the server's X.509 certificate before sending HTTP.", headers: { "TCP": "ESTABLISHED", "TLS": "1.3 AES-256-GCM" }, nodeStates: { web: "TCP ESTABLISHED + TLS 1.3 Session Ready", laptop: "Verified X.509 cert & derived TLS session keys" } },
+        { title: "7. Encrypted HTTP/2 GET / Request Sent", packetType: "http", packetLabel: "TLS[GET / HTTP/2]", from: "laptop", to: "web", detail: "Browser sends the encrypted HTTP GET request through the Wi-Fi AP, Router, ISP, Backbone, and Data Center Load Balancer.", headers: { "Method": "GET / HTTP/2", "Host": "www.example.com" }, nodeStates: { laptop: "Sent encrypted HTTP/2 GET /", web: "Decrypted GET /, executing request handler" } },
+        { title: "8. Server Responds 200 OK & Browser Renders Page", packetType: "http", packetLabel: "TLS[200 OK HTML/CSS/JS]", from: "web", to: "laptop", detail: "Web server returns 200 OK HTML. Browser decrypts payload, builds DOM/CSSOM, fetches sub-resources, and paints the page!", headers: { "Status": "200 OK", "Content-Type": "text/html" }, nodeStates: { web: "Returned 200 OK HTML payload", laptop: "DOM + CSSOM -> Layout -> Page Rendered!" } }
       ]
     });
   }
@@ -1172,9 +1172,9 @@ window.NetPortal = window.NetPortal || {};
       const s2 = calcWifi(d2, band);
       const connectedAp = s1.rssi >= s2.rssi ? "AP-1 (Ch 36)" : "AP-2 (Ch 149)";
       const channelsNote = band === "2.4"
-        ? "2.4 GHz only has 3 non-overlapping 20 MHz channels (1, 6, 11) — prone to neighbor & Bluetooth interference, but longest wall penetration."
+        ? "2.4 GHz only has 3 non-overlapping 20 MHz channels (1, 6, 11) - prone to neighbor & Bluetooth interference, but longest wall penetration."
         : (band === "5"
-          ? "5 GHz offers 20+ non-overlapping channels (e.g., 36, 40, 44, 48, 149–165) for high throughput and clean enterprise cells."
+          ? "5 GHz offers 20+ non-overlapping channels (e.g., 36, 40, 44, 48, 149-165) for high throughput and clean enterprise cells."
           : "6 GHz (Wi-Fi 6E / Wi-Fi 7) opens 1,200 MHz of clean spectrum with ultra-wide 160/320 MHz channels and zero legacy congestion.");
 
       container.innerHTML = `
@@ -1210,7 +1210,7 @@ window.NetPortal = window.NetPortal || {};
           <div class="sim-custom-body">
             <div style="margin-bottom:14px;">
               <label style="display:flex;justify-content:space-between;font-size:0.86rem;font-weight:600;margin-bottom:6px;">
-                <span>Walk Client Across Office Hallway (Near AP-1 ◀───▶ Near AP-2)</span>
+                <span>Walk Client Across Office Hallway (Near AP-1 <---> Near AP-2)</span>
                 <code>Position: ${posX}%</code>
               </label>
               <input type="range" id="wf-slider" min="10" max="90" value="${posX}" style="width:100%;accent-color:var(--cyan-400);"/>
@@ -1296,7 +1296,7 @@ window.NetPortal = window.NetPortal || {};
               `).join("")}
             </div>
             <div class="callout tech">
-              <div class="callout-label">Architecture Deep Dive — ${item.name}</div>
+              <div class="callout-label">Architecture Deep Dive - ${item.name}</div>
               <div style="margin-bottom:6px;"><strong>Responsibility:</strong> ${item.role}</div>
               <div><strong>Key Protocols &amp; Technologies:</strong> <code>${item.protocols}</code></div>
             </div>
@@ -1335,7 +1335,7 @@ window.NetPortal = window.NetPortal || {};
           "Duplex mismatch on ERP server NIC"
         ],
         correct: 1,
-        fixExplain: "ICMP ping to the IP 10.30.0.50 succeeded, proving L1–L3 connectivity works. `dig` timed out because the DHCP scope handed out a decommissioned DNS IP (10.99.99.99). Updating DNS to 10.10.10.2 resolves the outage."
+        fixExplain: "ICMP ping to the IP 10.30.0.50 succeeded, proving L1-L3 connectivity works. `dig` timed out because the DHCP scope handed out a decommissioned DNS IP (10.99.99.99). Updating DNS to 10.10.10.2 resolves the outage."
       },
       {
         id: "INC-1087",
@@ -1393,7 +1393,7 @@ window.NetPortal = window.NetPortal || {};
               <p>Inspect live telemetry, run CLI diagnostic tools, and resolve broken network tickets.</p>
             </div>
             <div class="sim-controls">
-              ${tickets.map((tk, i) => `<button class="sim-btn ${i === tIdx ? "primary" : ""}" data-t="${i}">${tk.id} ${fixedMap[tk.id] ? "✓" : ""}</button>`).join("")}
+              ${tickets.map((tk, i) => `<button class="sim-btn ${i === tIdx ? "primary" : ""}" data-t="${i}">${tk.id} ${fixedMap[tk.id] ? "OK" : ""}</button>`).join("")}
             </div>
           </div>
 
@@ -1424,7 +1424,7 @@ window.NetPortal = window.NetPortal || {};
               `).join("")}
             </div>
             <div id="noc-feedback">
-              ${isFixed ? `<div class="quiz-feedback"><strong style="color:var(--emerald-400)">✓ Incident Resolved:</strong> ${escapeHtml(t.fixExplain)}</div>` : ""}
+              ${isFixed ? `<div class="quiz-feedback"><strong style="color:var(--emerald-400)">OK Incident Resolved:</strong> ${escapeHtml(t.fixExplain)}</div>` : ""}
             </div>
           </div>
         </div>
@@ -1454,7 +1454,7 @@ window.NetPortal = window.NetPortal || {};
             draw();
           } else {
             b.classList.add("wrong");
-            container.querySelector("#noc-feedback").innerHTML = `<div class="quiz-feedback"><strong style="color:var(--rose-400)">✗ Incorrect Diagnosis:</strong> Run the CLI commands above and compare the actual evidence before applying a fix.</div>`;
+            container.querySelector("#noc-feedback").innerHTML = `<div class="quiz-feedback"><strong style="color:var(--rose-400)">X Incorrect Diagnosis:</strong> Run the CLI commands above and compare the actual evidence before applying a fix.</div>`;
           }
         });
       });
@@ -1499,31 +1499,31 @@ window.NetPortal = window.NetPortal || {};
         steps: [
           { title: "1. Regional ISP Hands Off at IXP / Tier-1 POP", packetType: "route", packetLabel: "BGP Path -> LINX", from: "nyc", to: "cls_us", detail: "Your packet leaves New York via BGP peering toward the transatlantic cable landing station." },
           { title: "2. Optical Transponder Encodes Bits into DWDM Wavelengths", packetType: "http", packetLabel: "1550nm Laser Pulse", from: "cls_us", to: "rep", detail: "A coherent optical transceiver modulates bits onto 100+ distinct laser wavelengths (DWDM) inside a hair-thin single-mode glass core." },
-          { title: "3. EDFA Optical Repeaters Boost Light Mid-Ocean", packetType: "http", packetLabel: "Amplified Light (No O-E-O)", from: "rep", to: "cls_eu", detail: "Every 60–80 km on the seabed, Erbium-Doped Fiber Amplifiers amplify weakened light directly in the optical domain without converting back to electricity." },
-          { title: "4. Packet Arrives at London Data Center (~34ms one-way)", packetType: "ip", packetLabel: "Delivered to London DC", from: "cls_eu", to: "lon", detail: "Even at ~200,000 km/s in glass fiber (c / 1.47 refractive index), 5,500 km imposes ~28–34 ms one-way propagation delay (~68 ms RTT)." }
+          { title: "3. EDFA Optical Repeaters Boost Light Mid-Ocean", packetType: "http", packetLabel: "Amplified Light (No O-E-O)", from: "rep", to: "cls_eu", detail: "Every 60-80 km on the seabed, Erbium-Doped Fiber Amplifiers amplify weakened light directly in the optical domain without converting back to electricity." },
+          { title: "4. Packet Arrives at London Data Center (~34ms one-way)", packetType: "ip", packetLabel: "Delivered to London DC", from: "cls_eu", to: "lon", detail: "Even at ~200,000 km/s in glass fiber (c / 1.47 refractive index), 5,500 km imposes ~28-34 ms one-way propagation delay (~68 ms RTT)." }
         ]
       } : {
         id: "dwdm-physics",
         title: "Single-Mode Fiber & DWDM Multiplexing Simulator",
-        subtitle: "See how 1530nm–1565nm C-Band wavelengths carry terabits simultaneously through total internal reflection.",
+        subtitle: "See how 1530nm-1565nm C-Band wavelengths carry terabits simultaneously through total internal reflection.",
         width: 860, height: 240,
         nodes: [
           { id: "tx1", x: 100, y: 65, type: "server", label: "Ch 1 (1550.12nm)", sublabel: "400G Client A" },
           { id: "tx2", x: 100, y: 175, type: "server", label: "Ch 2 (1550.92nm)", sublabel: "400G Client B" },
-          { id: "mux", x: 320, y: 120, type: "switch", label: "Optical MUX", sublabel: "Combines λ1 + λ2" },
-          { id: "demux", x: 580, y: 120, type: "switch", label: "Optical DEMUX", sublabel: "Splits λ1 / λ2" },
+          { id: "mux", x: 320, y: 120, type: "switch", label: "Optical MUX", sublabel: "Combines lambda 1 + lambda 2" },
+          { id: "demux", x: 580, y: 120, type: "switch", label: "Optical DEMUX", sublabel: "Splits lambda 1 / lambda 2" },
           { id: "rx", x: 775, y: 120, type: "router", label: "Remote Core POP", sublabel: "Up to 32+ Tbps" }
         ],
         links: [
-          { from: "tx1", to: "mux", label: "λ1" },
-          { from: "tx2", to: "mux", label: "λ2" },
-          { from: "mux", to: "demux", label: "Single 9µm Core SMF", color: "#22d3ee" },
+          { from: "tx1", to: "mux", label: "lambda 1" },
+          { from: "tx2", to: "mux", label: "lambda 2" },
+          { from: "mux", to: "demux", label: "Single 9um Core SMF", color: "#22d3ee" },
           { from: "demux", to: "rx", label: "Separated Channels" }
         ],
         steps: [
-          { title: "1. Transceivers Generate Distinct Laser Colors", packetType: "http", packetLabel: "λ1 = 1550.12 nm", from: "tx1", to: "mux", detail: "Each SFP/QSFP-DD optical transceiver converts electrical 1s and 0s into a precise infrared wavelength." },
-          { title: "2. Second Channel Uses Adjacent Wavelength", packetType: "tcp", packetLabel: "λ2 = 1550.92 nm", from: "tx2", to: "mux", detail: "A second stream uses a different wavelength separated by 100 GHz (0.8 nm) so the light waves do not interfere." },
-          { title: "3. DWDM Multiplexes 96+ Wavelengths Down One Glass Strand", packetType: "dns", packetLabel: "λ1 + λ2 Combined!", from: "mux", to: "demux", detail: "Total Internal Reflection traps laser pulses inside the 9-micron Single-Mode core for 80+ km spans." },
+          { title: "1. Transceivers Generate Distinct Laser Colors", packetType: "http", packetLabel: "lambda 1 = 1550.12 nm", from: "tx1", to: "mux", detail: "Each SFP/QSFP-DD optical transceiver converts electrical 1s and 0s into a precise infrared wavelength." },
+          { title: "2. Second Channel Uses Adjacent Wavelength", packetType: "tcp", packetLabel: "lambda 2 = 1550.92 nm", from: "tx2", to: "mux", detail: "A second stream uses a different wavelength separated by 100 GHz (0.8 nm) so the light waves do not interfere." },
+          { title: "3. DWDM Multiplexes 96+ Wavelengths Down One Glass Strand", packetType: "dns", packetLabel: "lambda 1 + lambda 2 Combined!", from: "mux", to: "demux", detail: "Total Internal Reflection traps laser pulses inside the 9-micron Single-Mode core for 80+ km spans." },
           { title: "4. Optical DEMUX Separates Channels at Destination", packetType: "ip", packetLabel: "Clean 400G Streams", from: "demux", to: "rx", detail: "Prism/AWG grating separates each wavelength back to its dedicated receiver port without upgrading buried fiber." }
         ]
       };

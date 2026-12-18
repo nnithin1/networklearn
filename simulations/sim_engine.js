@@ -1,5 +1,5 @@
 /* ==========================================================================
-   NetSphere Academy — Reusable SVG Topology & Packet Flow Simulation Engine
+   NetSphere Academy - Reusable SVG Topology & Packet Flow Simulation Engine
    ========================================================================== */
 window.NetPortal = window.NetPortal || {};
 
@@ -76,14 +76,54 @@ window.NetPortal = window.NetPortal || {};
     const H = config.height || 320;
     let stepIndex = 0;
     let playing = false;
+    let singleStepping = false;
     let speed = 1;
     let rafId = null;
     let selectedNodeId = config.nodes[0] ? config.nodes[0].id : null;
+    let userPinnedNode = false;
     let packetProgress = 0;
     let lastTimestamp = null;
 
     const nodeMap = {};
     config.nodes.forEach((n) => { nodeMap[n.id] = n; });
+
+    // Build adjacency list from links for accurate multi-hop pathing
+    const adj = {};
+    config.nodes.forEach((n) => { adj[n.id] = []; });
+    config.links.forEach((lk) => {
+      if (adj[lk.from]) adj[lk.from].push(lk.to);
+      if (adj[lk.to]) adj[lk.to].push(lk.from);
+    });
+
+    function getStepPath(step) {
+      if (!step) return [];
+      if (Array.isArray(step.path) && step.path.length) return step.path;
+      if (!step.from || !step.to) return [];
+      if (step.from === step.to) return [step.from];
+      const queue = [[step.from]];
+      const visited = new Set([step.from]);
+      while (queue.length) {
+        const path = queue.shift();
+        const cur = path[path.length - 1];
+        if (cur === step.to) return path;
+        for (const nxt of (adj[cur] || [])) {
+          if (!visited.has(nxt)) {
+            visited.add(nxt);
+            queue.push([...path, nxt]);
+          }
+        }
+      }
+      return [step.from, step.to];
+    }
+
+    function isEdgeInPath(aId, bId, path) {
+      for (let i = 0; i < path.length - 1; i++) {
+        if ((path[i] === aId && path[i + 1] === bId) || (path[i] === bId && path[i + 1] === aId)) {
+          return true;
+        }
+      }
+      return false;
+    }
 
     container.innerHTML = `
       <div class="sim-card" id="sim-${config.id}">
@@ -93,11 +133,11 @@ window.NetPortal = window.NetPortal || {};
             <p>${escapeHtml(config.subtitle || "")}</p>
           </div>
           <div class="sim-controls">
-            <button class="sim-btn primary" data-act="play">▶ Play</button>
-            <button class="sim-btn" data-act="pause" disabled>⏸ Pause</button>
-            <button class="sim-btn" data-act="prev">◀ Step</button>
-            <button class="sim-btn" data-act="next">Step ▶</button>
-            <button class="sim-btn" data-act="reset">↺ Reset</button>
+            <button class="sim-btn primary" data-act="play">Play</button>
+            <button class="sim-btn" data-act="pause" disabled>Pause</button>
+            <button class="sim-btn" data-act="prev">&lt; Step</button>
+            <button class="sim-btn" data-act="next">Step &gt;</button>
+            <button class="sim-btn" data-act="reset">Reset</button>
             <select class="sim-select" data-act="speed" title="Playback Speed">
               <option value="0.6">0.5x</option>
               <option value="1" selected>1x</option>
@@ -136,11 +176,12 @@ window.NetPortal = window.NetPortal || {};
 
     function renderTopology() {
       const curStep = config.steps[stepIndex];
+      const activePath = getStepPath(curStep);
       linksLayer.innerHTML = config.links.map((lk) => {
         const a = nodeMap[lk.from];
         const b = nodeMap[lk.to];
         if (!a || !b) return "";
-        const isActive = curStep && ((curStep.from === lk.from && curStep.to === lk.to) || (curStep.from === lk.to && curStep.to === lk.from));
+        const isActive = isEdgeInPath(lk.from, lk.to, activePath);
         const mx = (a.x + b.x) / 2;
         const my = (a.y + b.y) / 2 - 8;
         const stroke = isActive ? "#22d3ee" : (lk.color || "#475569");
@@ -168,6 +209,7 @@ window.NetPortal = window.NetPortal || {};
       nodesLayer.querySelectorAll(".sim-node").forEach((el) => {
         el.addEventListener("click", () => {
           selectedNodeId = el.getAttribute("data-node");
+          userPinnedNode = true;
           renderTopology();
           renderInspector();
         });
@@ -177,13 +219,28 @@ window.NetPortal = window.NetPortal || {};
     function renderPacket(progress) {
       const s = config.steps[stepIndex];
       if (!s) { packetLayer.innerHTML = ""; return; }
-      const fromNode = nodeMap[s.from];
-      const toNode = nodeMap[s.to];
-      if (!fromNode || !toNode) { packetLayer.innerHTML = ""; return; }
+      const path = getStepPath(s);
+      if (!path.length) { packetLayer.innerHTML = ""; return; }
 
       const t = Math.max(0, Math.min(1, progress));
-      const x = fromNode.x + (toNode.x - fromNode.x) * t;
-      const y = fromNode.y + (toNode.y - fromNode.y) * t;
+      let x = 0;
+      let y = 0;
+      if (path.length === 1) {
+        const n = nodeMap[path[0]];
+        if (!n) { packetLayer.innerHTML = ""; return; }
+        x = n.x;
+        y = n.y - 26 - Math.sin(t * Math.PI) * 8;
+      } else {
+        const segCount = path.length - 1;
+        const scaled = t * segCount;
+        const segIdx = Math.min(segCount - 1, Math.floor(scaled));
+        const localT = scaled - segIdx;
+        const a = nodeMap[path[segIdx]];
+        const b = nodeMap[path[segIdx + 1]];
+        if (!a || !b) { packetLayer.innerHTML = ""; return; }
+        x = a.x + (b.x - a.x) * localT;
+        y = a.y + (b.y - a.y) * localT;
+      }
       const pktStyle = PKT_COLORS[s.packetType] || PKT_COLORS.ip;
       const lbl = s.packetLabel || pktStyle.label;
       const w = Math.max(66, lbl.length * 7.2 + 18);
@@ -229,6 +286,10 @@ window.NetPortal = window.NetPortal || {};
     }
 
     function updateAll(prog) {
+      const s = config.steps[stepIndex];
+      if (!userPinnedNode && s) {
+        selectedNodeId = prog >= 0.85 ? (s.to || s.from) : (s.from || s.to);
+      }
       renderTopology();
       renderPacket(prog);
       renderNarration();
@@ -239,6 +300,7 @@ window.NetPortal = window.NetPortal || {};
 
     function stopPlayback() {
       playing = false;
+      singleStepping = false;
       if (rafId) cancelAnimationFrame(rafId);
       rafId = null;
       btnPlay.disabled = false;
@@ -246,19 +308,37 @@ window.NetPortal = window.NetPortal || {};
     }
 
     function tick(ts) {
-      if (!playing) return;
+      if (!playing && !singleStepping) return;
       if (!lastTimestamp) lastTimestamp = ts;
       const dt = (ts - lastTimestamp) / 1000;
       lastTimestamp = ts;
-      packetProgress += dt * 0.58 * speed;
+      const prevProg = packetProgress;
+      packetProgress += dt * (singleStepping ? 0.85 : 0.32) * speed;
+
+      // Dynamically switch inspector to destination node as packet arrives
+      if (!userPinnedNode && prevProg < 0.85 && packetProgress >= 0.85) {
+        const s = config.steps[stepIndex];
+        if (s && s.to && selectedNodeId !== s.to) {
+          selectedNodeId = s.to;
+          renderTopology();
+          renderInspector();
+        }
+      }
+
       if (packetProgress >= 1) {
+        if (singleStepping) {
+          packetProgress = 1;
+          singleStepping = false;
+          updateAll(1);
+          return;
+        }
         if (stepIndex < config.steps.length - 1) {
           stepIndex++;
           packetProgress = 0;
           updateAll(0);
         } else {
           packetProgress = 1;
-          renderPacket(1);
+          updateAll(1);
           stopPlayback();
           return;
         }
@@ -268,12 +348,22 @@ window.NetPortal = window.NetPortal || {};
       rafId = requestAnimationFrame(tick);
     }
 
+    function animateSingleStep() {
+      stopPlayback();
+      singleStepping = true;
+      packetProgress = 0;
+      lastTimestamp = null;
+      updateAll(0);
+      rafId = requestAnimationFrame(tick);
+    }
+
     btnPlay.addEventListener("click", () => {
       if (playing) return;
       if (stepIndex === config.steps.length - 1 && packetProgress >= 0.99) {
         stepIndex = 0;
         packetProgress = 0;
       }
+      singleStepping = false;
       playing = true;
       lastTimestamp = null;
       btnPlay.disabled = true;
@@ -285,21 +375,18 @@ window.NetPortal = window.NetPortal || {};
     btnPause.addEventListener("click", stopPlayback);
 
     btnPrev.addEventListener("click", () => {
-      stopPlayback();
       if (stepIndex > 0) stepIndex--;
-      packetProgress = 0.5;
-      updateAll(0.5);
+      animateSingleStep();
     });
 
     btnNext.addEventListener("click", () => {
-      stopPlayback();
       if (stepIndex < config.steps.length - 1) stepIndex++;
-      packetProgress = 0.5;
-      updateAll(0.5);
+      animateSingleStep();
     });
 
     btnReset.addEventListener("click", () => {
       stopPlayback();
+      userPinnedNode = false;
       stepIndex = 0;
       packetProgress = 0;
       updateAll(0);
@@ -309,7 +396,7 @@ window.NetPortal = window.NetPortal || {};
       speed = parseFloat(e.target.value) || 1;
     });
 
-    updateAll(0.5);
+    updateAll(0);
 
     return {
       destroy: stopPlayback

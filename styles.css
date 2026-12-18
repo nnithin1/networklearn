@@ -1,5 +1,5 @@
 /* ==========================================================================
-   NetSphere Academy — Design System & Layout Styles
+   NetSphere Academy - Design System & Layout Styles
    ========================================================================== */
 
 :root {
@@ -845,7 +845,100 @@ code, pre {
   border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--border-strong);
-  margin: 14px 0;
+  margin: 14px 0 0;
+}
+.header-field.interactive {
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.header-field.interactive:hover {
+  background: var(--bg-surface-3);
+}
+.header-field.interactive.active {
+  background: rgba(6, 182, 212, 0.18);
+  box-shadow: inset 0 -2px 0 var(--cyan-400);
+}
+.header-field-detail {
+  padding: 10px 14px;
+  border: 1px solid var(--border-strong);
+  border-top: none;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  background: var(--bg-surface-3);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+}
+.worked-example {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--emerald-500);
+}
+.worked-example-title {
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--emerald-400);
+  margin-bottom: 8px;
+}
+.worked-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.87rem;
+  color: var(--text-secondary);
+}
+.worked-steps li strong { color: var(--text-primary); }
+.concept-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px 0;
+  padding: 10px 12px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.tech-deep-dive {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--blue-500);
+}
+.tech-deep-dive-title {
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--blue-400);
+  margin-bottom: 8px;
+}
+[data-theme="light"] .tech-deep-dive-title { color: var(--blue-600); }
+.tech-deep-dive ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+.tech-deep-dive li strong { color: var(--text-primary); }
+.cli-wrap { margin-top: 14px; }
+.cli-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cyan-400);
+  margin-bottom: 6px;
 }
 .header-field {
   flex: 1 1 110px;

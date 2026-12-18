@@ -1,5 +1,5 @@
 /* ==========================================================================
-   NetSphere Academy — Core Application Controller & Renderers
+   NetSphere Academy - Core Application Controller & Renderers
    ========================================================================== */
 (function () {
   const NP = window.NetPortal;
@@ -100,7 +100,7 @@
               <div class="section-toggle-title">${esc(sec.title)}</div>
               <div class="section-toggle-meta">${done}/${mods.length} completed</div>
             </div>
-            <span>${isCollapsed ? "▸" : "▾"}</span>
+            <span>${isCollapsed ? ">" : "v"}</span>
           </button>
           <div class="section-modules ${isCollapsed ? "collapsed" : ""}">
             ${mods.map((m) => {
@@ -108,7 +108,7 @@
               const isDone = !!state.completed[m.id];
               return `
                 <button class="module-link ${active ? "active" : ""}" data-mod="${m.id}">
-                  <span class="mod-status-dot ${isDone ? "done" : ""}">${isDone ? "✓" : m.number}</span>
+                  <span class="mod-status-dot ${isDone ? "done" : ""}">${isDone ? "OK" : m.number}</span>
                   <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(m.title)}</span>
                 </button>
               `;
@@ -182,7 +182,7 @@
     const quizEntries = Object.values(state.quizScores);
     const avgQuiz = quizEntries.length
       ? Math.round((quizEntries.reduce((a, b) => a + b.correct / b.total, 0) / quizEntries.length) * 100) + "%"
-      : "—";
+      : " - ";
 
     main.innerHTML = `
       <div class="content-container">
@@ -191,9 +191,9 @@
           <h1>Master Computer Networking, the Internet &amp; Enterprise Architecture</h1>
           <p>Zero walls of dry text. Learn through animated packet flows, live switching &amp; routing labs, binary subnet visualizers, real-world architectures, and progressive CCNA/CCNP-grade assessments.</p>
           <div class="hero-actions">
-            <button class="btn btn-primary" id="hero-continue">${done > 0 ? "▶ Continue Learning" : "▶ Start Module 1: Intro to Networking"}</button>
-            <button class="btn btn-secondary" id="hero-web-journey">🌐 Launch Website Journey Simulator</button>
-            <button class="btn btn-secondary" id="hero-labs">🧪 Open All 14 Interactive Labs</button>
+            <button class="btn btn-primary" id="hero-continue">${done > 0 ? "Continue Learning" : "Start Module 1: Intro to Networking"}</button>
+            <button class="btn btn-secondary" id="hero-web-journey">Launch Website Journey Simulator</button>
+            <button class="btn btn-secondary" id="hero-labs">Open All 14 Interactive Labs</button>
           </div>
         </section>
 
@@ -258,7 +258,7 @@
                   <div class="path-tag">${esc(lab.category)}</div>
                   <div style="font-weight:700;font-size:0.98rem;margin-top:4px;">${esc(lab.title)}</div>
                 </div>
-                <button class="btn btn-secondary btn-sm launch-lab-btn" data-lab="${lid}">Launch Simulator ▶</button>
+                <button class="btn btn-secondary btn-sm launch-lab-btn" data-lab="${lid}">Launch Simulator</button>
               </div>
             `;
           }).join("")}
@@ -293,17 +293,17 @@
       <div class="content-container">
         <div class="lesson-header">
           <div>
-            <div class="lesson-breadcrumb">${esc(sec.title)} • Module ${mod.number}</div>
+            <div class="lesson-breadcrumb">${esc(sec.title)} | Module ${mod.number}</div>
             <h1 class="lesson-title">${esc(mod.title)}</h1>
             <div class="lesson-meta">
               <span class="pill ${lvlClass}">${esc(mod.level)}</span>
-              <span class="pill">⏱ ${esc(mod.duration)}</span>
-              ${mod.labId ? `<span class="pill" style="color:var(--cyan-400)">🧪 Includes Live Lab</span>` : ""}
+              <span class="pill"> ${esc(mod.duration)}</span>
+              ${mod.labId ? `<span class="pill" style="color:var(--cyan-400)">Includes Live Lab</span>` : ""}
             </div>
           </div>
           <div class="lesson-actions">
-            <button class="btn btn-secondary btn-sm" id="btn-bookmark">${isBookmarked ? "★ Bookmarked" : "☆ Bookmark"}</button>
-            <button class="btn ${isDone ? "btn-secondary" : "btn-primary"} btn-sm" id="btn-complete">${isDone ? "✓ Completed" : "Mark Complete"}</button>
+            <button class="btn btn-secondary btn-sm" id="btn-bookmark">${isBookmarked ? "* Bookmarked" : " Bookmark"}</button>
+            <button class="btn ${isDone ? "btn-secondary" : "btn-primary"} btn-sm" id="btn-complete">${isDone ? "OK Completed" : "Mark Complete"}</button>
           </div>
         </div>
 
@@ -322,35 +322,82 @@
 
         ${mod.labId ? `<div id="embedded-lab-mount"></div>` : ""}
 
+        ${mod.concepts.length > 2 ? `
+          <div class="concept-subnav" aria-label="Module sub-topics">
+            <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);align-self:center;margin-right:4px;">Topics:</span>
+            ${mod.concepts.map((c, ci) => `<a href="#concept-${ci}" class="sim-btn" style="text-decoration:none;">${ci + 1}. ${esc(c.title)}</a>`).join("")}
+          </div>
+        ` : ""}
+
         ${mod.concepts.map((c, ci) => `
           <article class="concept-block" id="concept-${ci}">
-            <h2><span class="pkt-badge pkt-ip">Concept ${ci + 1}</span> ${esc(c.title)}</h2>
+            <h2><span class="pkt-badge pkt-ip">Topic ${ci + 1}</span> ${esc(c.title)}</h2>
             <div class="concept-grid">
               <div class="callout analogy">
-                <div class="callout-label">💡 Real-World Analogy</div>
+                <div class="callout-label">Real-World Analogy</div>
                 <div>${esc(c.analogy)}</div>
               </div>
               <div class="callout tech">
-                <div class="callout-label">📘 What Is It?</div>
+                <div class="callout-label">What Is It?</div>
                 <div>${esc(c.what)}</div>
               </div>
               <div class="callout why">
-                <div class="callout-label">🎯 Why Do We Need It?</div>
+                <div class="callout-label">Why Do We Need It?</div>
                 <div>${esc(c.why)}</div>
               </div>
               <div class="callout behind">
-                <div class="callout-label">⚙️ How It Works Internally</div>
+                <div class="callout-label">How It Works Internally</div>
                 <div>${esc(c.how)}</div>
               </div>
               <div class="callout realworld">
-                <div class="callout-label">🏢 Real-World Example</div>
+                <div class="callout-label">Real-World Example</div>
                 <div>${esc(c.realWorld)}</div>
               </div>
               <div class="callout warn">
-                <div class="callout-label">🛠️ Common Mistakes &amp; Troubleshooting</div>
+                <div class="callout-label">Common Mistakes &amp; Troubleshooting</div>
                 <div>${esc(c.commonMistakes)}</div>
               </div>
             </div>
+            ${c.headerFields ? `
+              <div style="margin-top:14px;">
+                <div class="cli-label">Protocol Header Layout (Click any field to inspect)</div>
+                <div class="packet-header-viz" data-hdr-idx="${ci}">
+                  ${c.headerFields.map((hf, fi) => `
+                    <button type="button" class="header-field ${hf.detail ? "interactive" : ""} ${fi === 0 && hf.detail ? "active" : ""}" data-ci="${ci}" data-fi="${fi}">
+                      <strong>${esc(hf.name)}</strong>
+                      <span>${esc(hf.size)}</span>
+                    </button>
+                  `).join("")}
+                </div>
+                ${c.headerFields[0] && c.headerFields[0].detail ? `
+                  <div class="header-field-detail" id="hdr-detail-${ci}">
+                    <strong>${esc(c.headerFields[0].name)} (${esc(c.headerFields[0].size)}):</strong> ${esc(c.headerFields[0].detail)}
+                  </div>
+                ` : ""}
+              </div>
+            ` : ""}
+            ${c.techDeepDive ? `
+              <div class="tech-deep-dive">
+                <div class="tech-deep-dive-title">Technical Engineering Deep Dive</div>
+                <ul>
+                  ${c.techDeepDive.map((pt) => `<li><strong>${esc(pt.label)}:</strong> ${esc(pt.detail)}</li>`).join("")}
+                </ul>
+              </div>
+            ` : ""}
+            ${c.workedExample ? `
+              <div class="worked-example">
+                <div class="worked-example-title">Worked Example: ${esc(c.workedExample.title)}</div>
+                <ol class="worked-steps">
+                  ${c.workedExample.steps.map((st) => `<li>${esc(st)}</li>`).join("")}
+                </ol>
+              </div>
+            ` : ""}
+            ${c.cliExample ? `
+              <div class="cli-wrap">
+                <div class="cli-label">${esc(c.cliTitle || "CLI / Packet / Configuration Example")}</div>
+                <div class="cli-box">${esc(c.cliExample)}</div>
+              </div>
+            ` : ""}
             ${c.table ? `
               <div class="data-table-wrap">
                 <table class="data-table">
@@ -367,8 +414,8 @@
         <section class="quiz-card" id="module-quiz-mount"></section>
 
         <div class="lesson-nav-footer">
-          ${prevMod ? `<button class="btn btn-secondary" id="nav-prev">◀ Prev: ${esc(prevMod.title)}</button>` : `<div></div>`}
-          ${nextMod ? `<button class="btn btn-primary" id="nav-next">Next: ${esc(nextMod.title)} ▶</button>` : `<button class="btn btn-primary" id="nav-exam">Take Final Exam ▶</button>`}
+          ${prevMod ? `<button class="btn btn-secondary" id="nav-prev">Prev: ${esc(prevMod.title)}</button>` : `<div></div>`}
+          ${nextMod ? `<button class="btn btn-primary" id="nav-next">Next: ${esc(nextMod.title)}</button>` : `<button class="btn btn-primary" id="nav-exam">Take Final Exam</button>`}
         </div>
       </div>
     `;
@@ -378,6 +425,20 @@
       NP.Labs[mod.labId].render(main.querySelector("#embedded-lab-mount"));
     }
 
+    // Interactive header field inspector
+    main.querySelectorAll(".header-field.interactive").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ci = parseInt(btn.getAttribute("data-ci"), 10);
+        const fi = parseInt(btn.getAttribute("data-fi"), 10);
+        const hf = mod.concepts[ci] && mod.concepts[ci].headerFields && mod.concepts[ci].headerFields[fi];
+        if (!hf) return;
+        main.querySelectorAll(`.header-field.interactive[data-ci="${ci}"]`).forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const box = main.querySelector(`#hdr-detail-${ci}`);
+        if (box) box.innerHTML = `<strong>${esc(hf.name)} (${esc(hf.size)}):</strong> ${esc(hf.detail)}`;
+      });
+    });
+
     // Mount quiz
     renderQuizBlock(main.querySelector("#module-quiz-mount"), mod.id, "Module Knowledge Check", mod.quiz);
 
@@ -386,7 +447,7 @@
       saveState();
       updateProgressUI();
       renderLesson(main);
-      toast(state.bookmarks[mod.id] ? "Added to Bookmarks ★" : "Removed from Bookmarks");
+      toast(state.bookmarks[mod.id] ? "Added to Bookmarks *" : "Removed from Bookmarks");
     });
 
     main.querySelector("#btn-complete").addEventListener("click", () => {
@@ -395,7 +456,7 @@
       updateProgressUI();
       renderSidebar();
       renderLesson(main);
-      toast(state.completed[mod.id] ? "Module marked complete ✓" : "Module marked incomplete");
+      toast(state.completed[mod.id] ? "Module marked complete OK" : "Module marked incomplete");
     });
 
     const pBtn = main.querySelector("#nav-prev");
@@ -414,7 +475,7 @@
       container.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
           <h2 style="margin:0;">${esc(title)}</h2>
-          <span class="pill">${answeredCount}/${questions.length} Answered • Score: ${correctCount}/${questions.length}</span>
+          <span class="pill">${answeredCount}/${questions.length} Answered | Score: ${correctCount}/${questions.length}</span>
         </div>
         ${questions.map((q, qi) => {
           const picked = answers[qi];
@@ -440,7 +501,7 @@
               ${hasPicked ? `
                 <div class="quiz-feedback">
                   <strong style="color:${isCorrect ? "var(--emerald-400)" : "var(--rose-400)"}">
-                    ${isCorrect ? "✓ Correct!" : "✗ Incorrect."}
+                    ${isCorrect ? "OK Correct!" : "X Incorrect."}
                   </strong>
                   <div><strong>Why correct:</strong> ${esc(q.explainCorrect)}</div>
                   ${!isCorrect && q.explainWrong ? `<div style="margin-top:3px;"><strong>Why other options fail:</strong> ${esc(q.explainWrong)}</div>` : ""}
@@ -649,14 +710,14 @@
             <h1 class="lesson-title">Bookmarked Modules &amp; Learning Notes</h1>
           </div>
         </div>
-        ${saved.length === 0 ? `<div class="callout tech">No modules bookmarked yet. Click <strong>☆ Bookmark</strong> inside any lesson to pin it here.</div>` : `
+        ${saved.length === 0 ? `<div class="callout tech">No modules bookmarked yet. Click <strong> Bookmark</strong> inside any lesson to pin it here.</div>` : `
           <div class="paths-grid">
             ${saved.map((m) => `
               <div class="stat-card">
-                <div class="path-tag">Module ${m.number} • ${esc(m.level)}</div>
+                <div class="path-tag">Module ${m.number} | ${esc(m.level)}</div>
                 <div style="font-weight:700;margin:6px 0;">${esc(m.title)}</div>
                 <p style="font-size:0.84rem;color:var(--text-secondary);margin:0 0 10px;">${esc(m.summary)}</p>
-                <button class="btn btn-primary btn-sm bm-open" data-mod="${m.id}">Open Lesson ▶</button>
+                <button class="btn btn-primary btn-sm bm-open" data-mod="${m.id}">Open Lesson</button>
               </div>
             `).join("")}
           </div>
@@ -681,7 +742,7 @@
           <button class="tab-btn ${eid === "sec1" ? "active" : ""}" data-ex="sec1">Section 1 Assessment</button>
           <button class="tab-btn ${eid === "sec2" ? "active" : ""}" data-ex="sec2">Section 2 Assessment</button>
           <button class="tab-btn ${eid === "sec3" ? "active" : ""}" data-ex="sec3">Section 3 Assessment</button>
-          <button class="tab-btn ${eid === "final" ? "active" : ""}" data-ex="final">★ Final Comprehensive Exam</button>
+          <button class="tab-btn ${eid === "final" ? "active" : ""}" data-ex="final">* Final Comprehensive Exam</button>
         </div>
         <div class="quiz-card" id="exam-mount"></div>
       </div>
@@ -764,7 +825,7 @@
         <div class="ctx-card">
           <h4>Portal Quick-Start</h4>
           <div style="font-size:0.84rem;color:var(--text-secondary);line-height:1.55;">
-            Follow the 3 Learning Paths in order—or jump straight into any interactive simulator, real-world scenario, or the searchable Port &amp; Protocol reference.
+            Follow the 3 Learning Paths in order - or jump straight into any interactive simulator, real-world scenario, or the searchable Port &amp; Protocol reference.
           </div>
         </div>
         <div class="ctx-card">
@@ -782,7 +843,7 @@
       // Contextual guide
       body.innerHTML = `
         <div class="ctx-card">
-          <h4>Key Terms — ${esc(mod.title)}</h4>
+          <h4>Key Terms - ${esc(mod.title)}</h4>
           ${(mod.keyTerms || []).map((k) => `
             <div style="margin-bottom:9px;font-size:0.83rem;">
               <strong style="color:var(--text-primary);">${esc(k.term)}</strong><br>
@@ -794,7 +855,7 @@
           <div class="ctx-card">
             <h4>Related Interactive Lab</h4>
             <div style="font-size:0.84rem;margin-bottom:8px;">${esc(NP.Labs[mod.labId].title)}</div>
-            <button class="btn btn-primary btn-sm" id="ctx-open-lab" style="width:100%;">Open Full-Screen Lab ▶</button>
+            <button class="btn btn-primary btn-sm" id="ctx-open-lab" style="width:100%;">Open Full-Screen Lab</button>
           </div>
         ` : ""}
       `;
@@ -817,12 +878,12 @@
 
       NP.Modules.forEach((m) => {
         if (m.title.toLowerCase().includes(term) || m.summary.toLowerCase().includes(term)) {
-          hits.push({ title: m.title, meta: `Module • ${m.level}`, action: () => openModule(m.id) });
+          hits.push({ title: m.title, meta: `Module | ${m.level}`, action: () => openModule(m.id) });
         }
       });
       Object.entries(NP.Labs).forEach(([id, lab]) => {
         if (lab.title.toLowerCase().includes(term) || lab.category.toLowerCase().includes(term)) {
-          hits.push({ title: lab.title, meta: `Interactive Lab • ${lab.category}`, action: () => openLab(id) });
+          hits.push({ title: lab.title, meta: `Interactive Lab | ${lab.category}`, action: () => openLab(id) });
         }
       });
       NP.Ports.forEach((p) => {
@@ -832,7 +893,7 @@
       });
       NP.Protocols.forEach((p) => {
         if (p.name.toLowerCase().includes(term) || p.desc.toLowerCase().includes(term)) {
-          hits.push({ title: `Protocol: ${p.name}`, meta: `${p.layer} • ${p.transport}`, action: () => { state.activeRefTab = "protocols"; navigate("references"); } });
+          hits.push({ title: `Protocol: ${p.name}`, meta: `${p.layer} | ${p.transport}`, action: () => { state.activeRefTab = "protocols"; navigate("references"); } });
         }
       });
 

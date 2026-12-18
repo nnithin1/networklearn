@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Section 1 (Part 3): Modules 9 - 12
+   Section 1 (Part 3): Modules 9 - 12 (Full Technical Theory Edition)
    ========================================================================== */
 window.NetPortal = window.NetPortal || {};
 window.NetPortal.Modules = window.NetPortal.Modules || [];
@@ -11,14 +11,14 @@ window.NetPortal.Modules.push(
     number: 9,
     title: "Essential Network Protocols & Services",
     level: "Intermediate",
-    duration: "55 min",
-    summary: "Master the core protocol suite powering every network: ARP, DHCP, DNS, HTTP/HTTPS/TLS, SSH/Telnet, FTP/SFTP, SMTP/POP3/IMAP, ICMP, NTP, SNMP, Syslog, LDAP, RADIUS, and TACACS+.",
+    duration: "65 min",
+    summary: "Master the core protocol suite powering every network: ARP, DHCP (DORA + Relay + T1/T2 timers), DNS, ICMP, NTP Stratum, HTTP/HTTPS/TLS 1.3, SSH/SFTP vs Telnet/FTP, SMTP/IMAP/POP3, SNMPv3, Syslog, LDAP, RADIUS, and TACACS+.",
     labId: "arp_dhcp",
     keyTerms: [
-      { term: "DORA (DHCP)", def: "Discover -> Offer -> Request -> Acknowledge over UDP ports 67/68 to dynamically assign IP, Mask, Gateway, and DNS." },
-      { term: "TLS 1.3", def: "Cryptographic protocol encrypting HTTPS, verifying server X.509 identity, and ensuring integrity." },
-      { term: "RADIUS vs TACACS+", def: "RADIUS (UDP 1812/1813) authenticates network access (Wi-Fi/VPN); TACACS+ (TCP 49) encrypts full payload + command authorization for switch/router admins." },
-      { term: "NTP & Syslog", def: "NTP (UDP 123) synchronizes clocks for logs/TLS certs; Syslog (UDP 514 / TLS 6514) centralizes event logs." }
+      { term: "DORA & DHCP Relay", def: "Discover-Offer-Request-Ack over UDP 67/68; routers forward cross-VLAN DHCP using `giaddr` (ip helper-address)." },
+      { term: "TLS 1.3 (1-RTT)", def: "Authenticated ECDHE key exchange + X.509 cert verification in 1 RTT before encrypted HTTP data." },
+      { term: "NTP Stratum (0-15)", def: "Stratum 0 = atomic/GPS clock; Stratum 1 = primary server; Stratum 16 = unsynchronized." },
+      { term: "RADIUS vs TACACS+", def: "RADIUS (UDP 1812/1813) encrypts password only for Wi-Fi/NAC; TACACS+ (TCP 49) encrypts full body + per-command CLI auth." }
     ],
     diagramSvg: `
       <svg viewBox="0 0 820 170" class="sim-svg">
@@ -53,32 +53,66 @@ window.NetPortal.Modules.push(
     `,
     concepts: [
       {
-        title: "Network Bootstrap & Control Protocols (ARP, DHCP, DNS, ICMP, NTP)",
-        analogy: "Moving into a new city: DHCP assigns your apartment & street address, DNS is your contacts app turning names into phone numbers, ARP shouts across the lobby to match a face to a name, and NTP synchronizes everyone's watches.",
-        what: "ARP maps IPv4->MAC locally. DHCP automates IP/Mask/Gateway/DNS leases via DORA. DNS translates domain names to IP records. ICMP reports network errors & Echo ping. NTP synchronizes system clocks to UTC.",
-        why: "Without DHCP/ARP/DNS, humans would type 32-bit/128-bit IPs manually and configure static host files on every machine. Without NTP, TLS certificates fail validation and SIEM security logs cannot correlate attacks!",
-        how: "Because DHCP Discover is a broadcast (`255.255.255.255`), routers don't forward it by default; enterprises configure a **DHCP Relay Agent** (`ip helper-address`) on the gateway to forward client broadcasts as unicast to a central DHCP server.",
-        realWorld: "Troubleshooting tip: If a PC has `169.254.x.x` (APIPA), DHCP failed. Check VLAN assignment, DHCP pool exhaustion, or missing `ip helper-address`!",
-        commonMistakes: "Blaming 'Internet is down' when `ping 8.8.8.8` succeeds — that actually proves IP routing works and only DNS resolution failed!"
+        title: "ARP & DHCP Internals (DORA, Relay Agents & Security)",
+        analogy: "DHCP is checking into a hotel to receive your room key (IP, Mask, Gateway, DNS); ARP is calling out in the lobby to match a person's room number (IP) to their face (MAC).",
+        what: "ARP (RFC 826, EtherType `0x0806`) resolves a known local IPv4 address to an unknown 48-bit MAC address. DHCP (RFC 2131, UDP 67/68) automates host IP configuration via the 4-step DORA exchange.",
+        why: "Manually configuring static IPs, masks, gateways, and DNS on thousands of roaming laptops is unscalable and causes constant IP conflicts.",
+        how: "DHCP DORA: (1) Client sends `Discover` (`0.0.0.0:68 -> 255.255.255.255:67`, Broadcast MAC `FF:FF:FF:FF:FF:FF`); (2) Server responds `Offer` proposing IP + Options (Router=3, DNS=6, Lease=51); (3) Client sends `Request` (broadcast so competing DHCP servers withdraw offers); (4) Server sends `ACK`. Cross-VLAN DHCP uses a **Relay Agent** (`ip helper-address`), which forwards the broadcast as unicast to the central DHCP server with `giaddr` set to the client VLAN's gateway IP so the server picks the right IP pool. At **T1 (50% lease)**, client renews via unicast; at **T2 (87.5%)**, client broadcasts Rebind.",
+        realWorld: "Security hardening: Enable **DHCP Snooping** (`ip dhcp snooping`) on access switches so only trusted uplink ports can send DHCP Offers, stopping rogue DHCP man-in-the-middle attacks, and pair with **Dynamic ARP Inspection (DAI)** to block ARP spoofing.",
+        commonMistakes: "Forgetting `ip helper-address` on new VLAN SVIs when moving DHCP to a central server - clients time out and fall back to APIPA `169.254.x.x`.",
+        headerFields: [
+          { name: "HW / Proto Type", size: "16b + 16b", detail: "ARP: Hardware=1 (Ethernet), Protocol=0x0800 (IPv4)." },
+          { name: "Opcode", size: "16 bits", detail: "1 = ARP Request (Broadcast), 2 = ARP Reply (Unicast)." },
+          { name: "Sender MAC & IP", size: "48b + 32b", detail: "Requester's hardware MAC and IPv4 (all zeros during Duplicate Address Detection)." },
+          { name: "Target MAC & IP", size: "48b + 32b", detail: "Target MAC is 00:00:00:00:00:00 in Request, filled in Reply." }
+        ]
       },
       {
-        title: "Application, Security, Mail & Management Protocols",
-        analogy: "HTTP vs HTTPS is a postcard vs a locked armored briefcase; Telnet vs SSH is shouting passwords across a room vs an encrypted tunnel.",
-        what: "Every modern service relies on standard application protocols and ports, with encrypted variants replacing legacy cleartext protocols.",
-        why: "Understanding exact port numbers, transport protocols (TCP vs UDP), and packet flows lets engineers design accurate firewall rules and decode Wireshark traces.",
-        how: "Complete protocol matrix below:",
-        realWorld: "Never enable Telnet (23), FTP (21), or SNMPv1/v2c read-write over untrusted links — migrate to SSHv2 (22), SFTP (22), HTTPS (443), and SNMPv3 (AES+SHA).",
-        commonMistakes: "Confusing RADIUS and TACACS+: RADIUS only encrypts the password (not the whole packet) and bundles Authentication+Authorization; TACACS+ encrypts the entire packet and gives per-command CLI authorization for network engineers.",
+        title: "DNS, ICMP & NTP Synchronization",
+        analogy: "DNS is the phonebook, ICMP is the road crew posting detour/closed signs, and NTP is the master atomic clock keeping every security camera synchronized.",
+        what: "DNS (UDP/TCP 53) translates FQDNs (`www.example.com`) to IPs and service records. ICMP (IP Protocol 1, RFC 792) reports L3 delivery diagnostics (`Echo Request Type 8`, `Echo Reply Type 0`, `Destination Unreachable Type 3`, `Time Exceeded Type 11`). NTP (UDP 123) synchronizes clocks across a Stratum 0-15 hierarchy.",
+        why: "Without NTP within milliseconds, Kerberos/Active Directory logins fail (`>5 min` skew), TLS certificate validity checks break, and SIEM incident timelines become impossible to correlate.",
+        how: "NTP Stratum 0 devices are atomic/GPS clocks; Stratum 1 servers attach directly to Stratum 0; enterprise core switches sync at Stratum 2-3 and serve campus clients. ICMP has NO port numbers (it sits directly atop IP as Protocol 1).",
+        realWorld: "Always permit `ICMP Type 3 Code 4 (Fragmentation Needed)` on firewalls so Path MTU Discovery works cleanly instead of creating silent HTTPS blackholes.",
+        commonMistakes: "Blaming 'the network is down' when `ping 8.8.8.8` succeeds - that proves IP routing works and isolates the outage to DNS!"
+      },
+      {
+        title: "HTTP/HTTPS, TLS 1.3, SSH/SFTP & Legacy Cleartext Protocols",
+        analogy: "HTTP/Telnet/FTP send postcards anyone on the wire can read; HTTPS (TLS) and SSH/SFTP lock payloads inside authenticated, tamper-proof armored envelopes.",
+        what: "HTTP (TCP 80) and HTTPS (TCP 443, HTTP/3 over UDP 443) transfer web/API payloads. SSH/SFTP (TCP 22) provide encrypted remote CLI and file transfer, replacing cleartext Telnet (23) and FTP (20/21).",
+        why: "Cleartext protocols expose passwords, session tokens, and configs to anyone sniffing SPAN ports or public Wi-Fi.",
+        how: "In **TLS 1.3 (RFC 8446)**, the client sends `ClientHello` with supported cipher suites and an ephemeral ECDHE public key share immediately. The server replies in **1 RTT** with `ServerHello` + its key share + encrypted X.509 certificate chain + signature, deriving Forward-Secret AES-GCM / ChaCha20 session keys before encrypted HTTP application data flows.",
+        realWorld: "Verify TLS versions and cipher suites from any terminal with `openssl s_client -connect www.example.com:443 -tls1_3`.",
+        commonMistakes: "Using FTP over firewalls without realizing Active vs Passive FTP opens unpredictable dynamic data ports (unlike SFTP, which uses a single clean TCP port 22).",
+        techDeepDive: [
+          { label: "Active vs Passive FTP (Why NAT Breaks Active FTP)", detail: "In Active FTP, client connects to TCP 21 and tells server to connect BACK to client's ephemeral port from server port 20 (blocked by client NAT/firewalls). Passive FTP (PASV) has the client open both control (21) and data (ephemeral) outbound." },
+          { label: "X.509 PKI Certificate Chain & Revocation", detail: "Browsers trust Root CAs pre-installed in the OS; Root CAs sign Intermediate CAs, which sign Leaf server certificates. Validity is checked via CRL (revocation list) or real-time OCSP Stapling." }
+        ],
+        cliTitle: "Inspecting TLS 1.3 & DNS Resolution via CLI",
+        cliExample: "$ dig +short A www.example.com\n93.184.216.34\n\n$ openssl s_client -connect www.example.com:443 -tls1_3 </dev/null 2>/dev/null | grep -E \"Protocol|Cipher\"\nProtocol  : TLSv1.3\nCipher    : TLS_AES_256_GCM_SHA384"
+      },
+      {
+        title: "Email, Telemetry (SNMP/Syslog) & Identity/AAA (LDAP, RADIUS, TACACS+)",
+        analogy: "SMTP is the mail truck delivering letters between post offices; IMAP is reading synced mail in the cloud; SNMP/Syslog are the dashboard gauges and flight recorder; RADIUS/TACACS+ are the security badge servers.",
+        what: "Mail uses SMTP (TCP 25 relay / 587 STARTTLS submission) to send, and IMAP (143/993 TLS) or POP3 (110/995 TLS) to retrieve. Monitoring uses SNMPv3 (UDP 161 polling / 162 traps) and Syslog (UDP 514 / TLS 6514). Directory & AAA use LDAP/LDAPS (TCP 389/636), RADIUS (UDP 1812/1813), and TACACS+ (TCP 49).",
+        why: "Centralized AAA prevents shared local admin passwords across 500 switches, and centralized Syslog/SNMPv3 alerts NOC teams before users notice hardware degradation.",
+        how: "**RADIUS** bundles Authentication + Authorization into one `Access-Accept` reply and only encrypts the password attribute (ideal for 802.1X Wi-Fi/NAC/VPN). **TACACS+** uses TCP 49, encrypts the *entire* packet body, and separates Authentication, Authorization (per-CLI-command approval!), and Accounting (ideal for network admin CLI access).",
+        realWorld: "Syslog severities 0-7: `0 Emergency, 1 Alert, 2 Critical, 3 Error, 4 Warning, 5 Notice, 6 Informational, 7 Debug`. Send level 4-5 to SIEM; never leave `7 Debug` running on production routers!",
+        commonMistakes: "Leaving SNMPv2c `public`/`private` community strings enabled in production - attackers can read full routing/ARP tables or overwrite configs!",
+        techDeepDive: [
+          { label: "Email Flow (MSA -> MTA -> MDA) & Anti-Spoofing", detail: "Client submits via SMTP/587 (MSA) -> Sender MTA queries recipient domain MX record -> delivers via SMTP/25 to recipient MTA -> MDA stores in mailbox for IMAP/POP3. SPF (TXT IP allowlist), DKIM (cryptographic signature), and DMARC prevent domain spoofing." },
+          { label: "LDAP Directory Tree & Distinguished Names", detail: "LDAP organizes users/groups hierarchically using Distinguished Names (e.g., `cn=Alice,ou=Engineering,dc=corp,dc=local`), supporting Bind, Search, and Modify over TCP 389 or TLS 636." }
+        ],
         table: {
-          headers: ["Protocol", "Port / Transport", "Encrypted?", "Purpose & Notes"],
+          headers: ["Protocol", "Port / Transport", "Encrypted?", "Primary Engineering Purpose"],
           rows: [
-            ["HTTP / HTTPS", "TCP 80 / 443", "No / Yes (TLS)", "Web pages & REST APIs (HTTP/3 uses UDP 443 QUIC)"],
-            ["SSH / SFTP", "TCP 22", "Yes", "Secure remote CLI & encrypted file transfer"],
-            ["Telnet / FTP", "TCP 23 / 20,21", "No (Cleartext!)", "Legacy CLI & file transfer — insecure"],
-            ["SMTP / IMAP / POP3", "TCP 25,587 / 143,993 / 110,995", "Optional STARTTLS/TLS", "SMTP sends mail; IMAP syncs folders; POP3 downloads"],
-            ["SNMPv3 / Syslog", "UDP 161,162 / 514 (TLS 6514)", "SNMPv3 Yes", "Metrics polling/traps & centralized event logging"],
-            ["LDAP / LDAPS", "TCP 389 / 636", "No / Yes (TLS)", "Active Directory queries & user lookups"],
-            ["RADIUS / TACACS+", "UDP 1812,1813 / TCP 49", "Password / Full Body", "802.1X Wi-Fi/VPN AAA vs Device Admin AAA"]
+            ["HTTP / HTTPS", "TCP 80 / 443 (UDP 443 QUIC)", "No / Yes (TLS)", "Web apps, REST APIs, DoH"],
+            ["SSH / SFTP", "TCP 22", "Yes", "Secure remote CLI & file transfer"],
+            ["Telnet / FTP", "TCP 23 / 20,21", "No (Cleartext)", "Legacy remote CLI & file transfer (avoid)"],
+            ["SMTP / IMAP / POP3", "TCP 25,587 / 143,993 / 110,995", "STARTTLS / TLS", "Email relay, submission & mailbox sync"],
+            ["SNMPv3 / Syslog", "UDP 161,162 / 514 (TLS 6514)", "SNMPv3 Yes", "OID metric polling/traps & event logging"],
+            ["LDAP / LDAPS", "TCP 389 / 636", "No / Yes (TLS)", "Active Directory queries & lookups"],
+            ["RADIUS / TACACS+", "UDP 1812,1813 / TCP 49", "Pwd / Full Body", "802.1X Network Access vs Admin CLI AAA"]
           ]
         }
       }
@@ -91,7 +125,7 @@ window.NetPortal.Modules.push(
         correct: 1,
         explainCorrect: "DHCP uses the 4-step DORA process (Discover, Offer, Request, Acknowledge) on UDP ports 67/68.",
         explainWrong: "ARP resolves IPs to MACs; ICMP tests reachability; SNMP monitors devices.",
-        lessonRef: "Network Bootstrap & Control Protocols (ARP, DHCP, DNS, ICMP, NTP)"
+        lessonRef: "ARP & DHCP Internals (DORA, Relay Agents & Security)"
       },
       {
         level: "Intermediate",
@@ -103,9 +137,9 @@ window.NetPortal.Modules.push(
           "Disable ARP on VLAN 10"
         ],
         correct: 1,
-        explainCorrect: "Routers drop local broadcasts; `ip helper-address` intercepts UDP 67 broadcasts on the VLAN 10 gateway and relays them via unicast to the central DHCP server.",
+        explainCorrect: "Routers drop local broadcasts; `ip helper-address` intercepts UDP 67 broadcasts on the VLAN 10 gateway, inserts `giaddr`, and relays via unicast to the central DHCP server.",
         explainWrong: "Client ports should remain access ports.",
-        lessonRef: "Network Bootstrap & Control Protocols (ARP, DHCP, DNS, ICMP, NTP)"
+        lessonRef: "ARP & DHCP Internals (DORA, Relay Agents & Security)"
       },
       {
         level: "Advanced",
@@ -119,7 +153,7 @@ window.NetPortal.Modules.push(
         correct: 1,
         explainCorrect: "TACACS+ uses TCP port 49, encrypts the entire packet body (not just the password), and separates Authentication, Authorization (per-CLI-command checks), and Accounting.",
         explainWrong: "RADIUS uses UDP and is primarily designed for network access (802.1X/VPN).",
-        lessonRef: "Application, Security, Mail & Management Protocols"
+        lessonRef: "Email, Telemetry (SNMP/Syslog) & Identity/AAA (LDAP, RADIUS, TACACS+)"
       }
     ]
   },
@@ -130,14 +164,14 @@ window.NetPortal.Modules.push(
     number: 10,
     title: "Wireless Networking (Wi-Fi)",
     level: "Intermediate",
-    duration: "45 min",
-    summary: "Understand IEEE 802.11 Wi-Fi physics, 2.4/5/6 GHz spectrum, channels & co-channel interference, BSS/ESS, controllers vs autonomous APs, fast roaming, WPA2/WPA3, and troubleshooting.",
+    duration: "55 min",
+    summary: "Master IEEE 802.11 wireless engineering: RF physics & dBm math, 2.4/5/6 GHz channels & DFS, CSMA/CA airtime mechanics, OFDMA/MU-MIMO, BSS/ESS, fast roaming (802.11k/v/r), and WPA2/WPA3-Enterprise.",
     labId: "wifi_roaming",
     keyTerms: [
-      { term: "BSS & ESS", def: "Basic Service Set = one AP radio (BSSID = MAC); Extended Service Set = multiple APs sharing one SSID." },
-      { term: "CSMA/CA", def: "Carrier Sense Multiple Access with Collision Avoidance — Wi-Fi is Half-Duplex shared RF medium." },
-      { term: "WPA3-Enterprise", def: "Uses 802.1X/EAP + RADIUS with Protected Management Frames (PMF) and forward secrecy." },
-      { term: "802.11k / 802.11v / 802.11r", def: "Neighbor reports, BSS transition hints, and Fast BSS Transition enabling <50ms VoIP roaming." }
+      { term: "dBm & SNR", def: "Logarithmic RF power (+3 dB = 2x power, +10 dB = 10x). Target -65 dBm RSSI and >=25 dB Signal-to-Noise Ratio." },
+      { term: "CSMA/CA", def: "Half-duplex listen-before-talk + random backoff + immediate L2 ACK (because Wi-Fi radios cannot detect collisions mid-TX)." },
+      { term: "OFDMA (Wi-Fi 6)", def: "Splits a channel into Resource Units (RUs) serving multiple clients concurrently in one transmission." },
+      { term: "802.11k / 802.11v / 802.11r", def: "Neighbor lists, BSS transition steering, and Fast BSS Transition enabling <50ms VoIP roaming." }
     ],
     diagramSvg: `
       <svg viewBox="0 0 820 165" class="sim-svg">
@@ -159,22 +193,46 @@ window.NetPortal.Modules.push(
     `,
     concepts: [
       {
-        title: "Wi-Fi Standards, Frequency Bands & Channel Planning",
-        analogy: "2.4 GHz is a bass drum heard through walls three rooms away (long range, crowded 3-lane road). 5 GHz and 6 GHz are crisp high notes with 20+ express lanes that drop off faster through concrete.",
-        what: "IEEE 802.11 defines Wi-Fi generations: 802.11n (Wi-Fi 4), 802.11ac (Wi-Fi 5, 5 GHz), 802.11ax (Wi-Fi 6/6E, OFDMA + 6 GHz), and 802.11be (Wi-Fi 7, 320 MHz + MLO).",
-        why: "Wi-Fi shares open unlicensed airwaves using CSMA/CA (listen-before-talk Half Duplex). Poor channel reuse causes Adjacent-Channel Interference (worse than Co-Channel!).",
-        how: "In 2.4 GHz, channels are 5 MHz apart while signals are 20 MHz wide — ONLY channels **1, 6, and 11** do not overlap. In 5 GHz/6 GHz, channels are spaced cleanly every 20 MHz (e.g., 36, 40, 44, 48).",
-        realWorld: "Enterprise design rule: Place APs for **-65 dBm** RSSI and **>= 25 dB SNR** on 5 GHz; turn OFF excess 2.4 GHz radios or lower their transmit power so clients don't stick to distant slow 2.4 GHz cells.",
-        commonMistakes: "Cranking AP transmit power to 100% ('Max Power')! Your AP shouts loud enough for the laptop to hear at 100m, but the laptop's tiny battery antenna cannot shout back — causing asymmetric drop-offs and sticky clients!"
+        title: "RF Physics, dBm Math & IEEE 802.11 Generations",
+        analogy: "2.4 GHz is a deep bass drum heard through brick walls (long range, crowded 3-lane road); 5 GHz and 6 GHz are crisp high notes with 20-59 express lanes that attenuate faster through walls.",
+        what: "Wi-Fi transmits modulated radio waves measured in milliwatts (`mW`) and logarithmic `dBm` (`0 dBm = 1 mW`). Generations: 802.11n (Wi-Fi 4), 802.11ac (Wi-Fi 5, 5 GHz), 802.11ax (Wi-Fi 6/6E, OFDMA + 6 GHz), and 802.11be (Wi-Fi 7, 320 MHz + Multi-Link Operation).",
+        why: "Understanding logarithmic RF attenuation explains why doubling distance drops signal by ~6 dB and why drywall vs concrete/elevator shafts dictate AP placement.",
+        how: "dBm Rule of 3s & 10s: `+3 dB = 2x power`, `-3 dB = 1/2 power`, `+10 dB = 10x power`. Signal quality depends on **SNR (Signal-to-Noise Ratio)** = `RSSI - Noise Floor`. If RSSI is `-65 dBm` and Noise Floor is `-95 dBm`, SNR = `30 dB` (excellent MCS 9+ rates!).",
+        realWorld: "Wi-Fi 6 (802.11ax) **OFDMA** slices a 20 MHz channel into small Resource Units (RUs) so an AP serves 8 IoT/phone clients in a single frame instead of making each wait for its own airtime.",
+        commonMistakes: "Designing Wi-Fi by coverage ('1 AP per floor at Max Power') instead of capacity & SNR - clients stick to distant APs at 6 Mbps and starve everyone on the channel!",
+        workedExample: {
+          title: "RF Power & SNR Link Budget Check",
+          steps: [
+            "AP transmits at 14 dBm (~25 mW) matching typical laptop radio power.",
+            "After 15m + 2 drywall partitions (~79 dB path loss), client receives RSSI = -65 dBm.",
+            "Ambient RF noise floor in office = -92 dBm.",
+            "SNR = (-65) - (-92) = 27 dB -> Exceeds 25 dB enterprise VoIP target cleanly!"
+          ]
+        }
       },
       {
-        title: "Wi-Fi Architecture, Roaming & WPA2/WPA3 Security",
-        analogy: "Autonomous APs are standalone mom-and-pop shops; Controller-managed Lightweight APs (CAPWAP) are chain stores synced from one headquarters.",
-        what: "Enterprise deployments use Lightweight APs tunneling control/data to a Wireless LAN Controller (WLC) or cloud dashboard. Security progresses from WPA2-PSK (shared passphrase — weak for companies) to WPA3-SAE (resistant to offline dictionary attacks) and WPA2/3-Enterprise (802.1X per-user credentials/certs via RADIUS).",
-        why: "If an employee leaves in a PSK office, everyone's Wi-Fi password must be rotated; with 802.1X Enterprise, revoking their AD account instantly blocks Wi-Fi.",
-        how: "Fast roaming uses 802.11k (AP hands client a list of neighbor channels), 802.11v (AP suggests better AP), and 802.11r (pre-caches Pairwise Master Key so re-auth skips full RADIUS roundtrip).",
-        realWorld: "Target VoIP over Wi-Fi roam time: < 50 ms.",
-        commonMistakes: "Enabling 80 MHz wide channels in a dense 5 GHz office — 80 MHz eats 4 channels at once, causing massive co-channel contention across neighboring rooms. Stick to 20 or 40 MHz in dense enterprise offices!"
+        title: "Channels, CSMA/CA Contention & Interference",
+        analogy: "CSMA/CA is a polite dinner table where everyone listens before speaking, waits a random pause, and expects a nod ('ACK') after every sentence; Adjacent-Channel Interference is two people shouting over each other in overlapping voices.",
+        what: "Wi-Fi is a **Half-Duplex** shared RF medium governed by **CSMA/CA** (Carrier Sense Multiple Access with Collision Avoidance). Channels in 2.4 GHz are 20 MHz wide but spaced only 5 MHz apart, leaving ONLY **Channels 1, 6, and 11** non-overlapping.",
+        why: "Adjacent-Channel Interference (using Ch 3 or 8) causes corrupted un-decodable noise, which is far worse than Co-Channel Contention (sharing Ch 1 politely via CSMA/CA).",
+        how: "Before transmitting, a station performs Clear Channel Assessment (CCA), waits DIFS + a random Backoff slot, sends the frame, and waits for an immediate L2 `802.11 ACK` (if missed, it assumes collision, doubles the Contention Window, and retries). In 5 GHz, UNII-2/2e channels (52-144) require **DFS (Dynamic Frequency Selection)** to vacate within 10s if airport/weather radar appears.",
+        realWorld: "In dense offices, use **20 MHz or 40 MHz** channels on 5 GHz (never 80 MHz, which consumes 4 channels at once and causes severe co-channel overlap!).",
+        commonMistakes: "Enabling 80 MHz or 160 MHz wide channels on 5 GHz in a multi-floor office building - benchmarks look fast for 1 user in an empty room, then collapse when 40 laptops connect.",
+        techDeepDive: [
+          { label: "Hidden Node Problem & RTS/CTS (NAV)", detail: "Two clients on opposite sides of an AP may not hear each other and collide at the AP. Optional RTS/CTS handshakes broadcast a Network Allocation Vector (NAV) timer telling all nearby stations how long to stay silent." },
+          { label: "Channel Bonding Noise Penalty & MIMO", detail: "Doubling channel width (20 -> 40 -> 80 MHz) doubles throughput ceiling BUT raises thermal noise floor by +3 dB per doubling (hurting SNR at range). MIMO uses multiple spatial antennas (2x2, 4x4) and TxBF Beamforming to multiply capacity." }
+        ]
+      },
+      {
+        title: "BSS/ESS, Enterprise Architecture, Fast Roaming & WPA2/WPA3",
+        analogy: "Autonomous APs are solo musicians; Controller-managed Lightweight APs are an orchestra following one conductor; 802.11r is handing your VIP pass directly to the next door guard without re-checking your passport.",
+        what: "One AP radio forms a **BSS** identified by its **BSSID** (radio MAC). Multiple APs sharing the same **SSID** form an **ESS** across a wired Ethernet switch fabric. Enterprise security uses **WPA3-SAE** (Personal) or **WPA2/WPA3-Enterprise (802.1X + RADIUS)**.",
+        why: "Static PSK passwords leak when staff leave; 802.1X EAP-TLS authenticates each device with revocable X.509 certificates and assigns dynamic VLANs.",
+        how: "Clients decide WHEN to roam (often around `-70 dBm`). **802.11k** supplies a Neighbor Report list so the client skips scanning all 25 channels; **802.11v** lets the AP hint better neighbors; **802.11r (Fast BSS Transition)** caches the Pairwise Master Key (PMK) across APs so roaming skips full 802.1X/RADIUS roundtrips (`<50 ms`!). **WPA3-SAE (Dragonfly)** prevents offline GPU dictionary cracking of captured 4-way handshakes and enforces Protected Management Frames (PMF/802.11w) against deauth spoofing.",
+        realWorld: "Disable legacy `802.11b` rates (1, 2, 5.5, 11 Mbps) on enterprise SSIDs so slow beacons don't hog airtime.",
+        commonMistakes: "Broadcasting 6+ SSIDs on every AP: management beacons at lowest basic rates eat >25% of channel airtime before a single user packet is sent!",
+        cliTitle: "Inspecting Windows Wi-Fi Association, Signal & Link Rate",
+        cliExample: "C:\\> netsh wlan show interfaces\nName                   : Wi-Fi\nState                  : connected\nSSID                   : Corp-WiFi\nBSSID                  : 00:1a:2b:3c:4d:5e\nRadio type             : 802.11ax\nChannel                : 36\nReceive rate (Mbps)    : 866.7\nSignal                 : 84% (-58 dBm)"
       }
     ],
     quiz: [
@@ -183,9 +241,9 @@ window.NetPortal.Modules.push(
         question: "Which three 20 MHz channels in the 2.4 GHz band are completely non-overlapping?",
         options: ["Channels 1, 2, 3", "Channels 1, 6, 11", "Channels 2, 7, 12", "Channels 36, 40, 44"],
         correct: 1,
-        explainCorrect: "Because each 2.4 GHz channel is 20–22 MHz wide and centers are 5 MHz apart, Channels 1, 6, and 11 are the only 3 non-overlapping set.",
+        explainCorrect: "Because each 2.4 GHz channel is 20-22 MHz wide and centers are 5 MHz apart, Channels 1, 6, and 11 are the only 3 non-overlapping set.",
         explainWrong: "36, 40, 44 are in the 5 GHz band.",
-        lessonRef: "Wi-Fi Standards, Frequency Bands & Channel Planning"
+        lessonRef: "Channels, CSMA/CA Contention & Interference"
       },
       {
         level: "Intermediate",
@@ -197,9 +255,9 @@ window.NetPortal.Modules.push(
           "DHCP refuses to issue leases above 20 dBm"
         ],
         correct: 1,
-        explainCorrect: "Wi-Fi links are bidirectional; a 15 mW laptop radio cannot talk back as far as a 1000 mW AP, and excessive cell size causes co-channel interference and delayed roaming.",
+        explainCorrect: "Wi-Fi links are bidirectional; a 15 mW laptop radio cannot talk back as far as a 1000 mW AP, and oversized cells cause co-channel interference and delayed roaming.",
         explainWrong: "Lowering AP power to match client power creates balanced, fast-roaming micro-cells.",
-        lessonRef: "Wi-Fi Standards, Frequency Bands & Channel Planning"
+        lessonRef: "RF Physics, dBm Math & IEEE 802.11 Generations"
       },
       {
         level: "Advanced",
@@ -213,7 +271,7 @@ window.NetPortal.Modules.push(
         correct: 1,
         explainCorrect: "WPA2-PSK lets attackers capture the 4-way EAPOL handshake and brute-force passphrases offline on GPUs; WPA3's SAE forces online interactive exchange per guess with Forward Secrecy.",
         explainWrong: "Hiding SSIDs provides zero cryptographic protection.",
-        lessonRef: "Wi-Fi Architecture, Roaming & WPA2/WPA3 Security"
+        lessonRef: "BSS/ESS, Enterprise Architecture, Fast Roaming & WPA2/WPA3"
       }
     ]
   },
@@ -224,14 +282,14 @@ window.NetPortal.Modules.push(
     number: 11,
     title: "Network Security Fundamentals",
     level: "Intermediate",
-    duration: "50 min",
-    summary: "Master defensive network engineering: CIA triad, stateful firewalls, ACLs, NAT/PAT, IPsec & TLS VPNs, IDS vs IPS, segmentation, Zero Trust, 802.1X NAC, and secure management.",
+    duration: "55 min",
+    summary: "Master defensive network security engineering: CIA triad, top-down ACLs & wildcard masks, stateful inspection vs NGFW & IDS/IPS, NAT/PAT mechanics, IPsec (IKEv2 + ESP) & TLS VPNs, 802.1X NAC, and Zero Trust.",
     labId: "nat_firewall",
     keyTerms: [
-      { term: "Stateful Inspection", def: "Firewall tracks active TCP/UDP sessions so valid return packets are permitted automatically without wide-open inbound rules." },
-      { term: "NAT / PAT", def: "Translates private RFC 1918 IPs to public IPs; PAT multiplexes thousands of internal hosts onto 1 public IP using unique source ports." },
-      { term: "IPsec VPN", def: "Network-layer encrypted tunneling using IKEv2 key exchange + ESP encryption/authentication." },
-      { term: "Zero Trust (ZTNA)", def: "'Never trust, always verify' — continuously authenticate user, device posture, and least-privilege context regardless of network location." }
+      { term: "Stateful Inspection", def: "Tracks TCP/UDP connection tables so legitimate return packets are permitted without wide-open inbound rules." },
+      { term: "PAT (NAT Overload)", def: "Multiplexes thousands of internal private IPs onto 1 public IP by mapping unique source port numbers." },
+      { term: "IPsec (IKEv2 + ESP)", def: "IKEv2 (UDP 500/4500) exchanges keys; ESP (IP Proto 50) encrypts and authenticates IP packets." },
+      { term: "Zero Trust (ZTNA)", def: "Continuous identity, device posture, and least-privilege verification per app session regardless of network location." }
     ],
     diagramSvg: `
       <svg viewBox="0 0 820 170" class="sim-svg">
@@ -259,22 +317,46 @@ window.NetPortal.Modules.push(
     `,
     concepts: [
       {
-        title: "Firewalls, ACLs, Stateful Inspection & IDS/IPS",
-        analogy: "A stateless ACL is a bouncer checking every person's ticket both entering AND leaving from scratch; a Stateful Firewall remembers who walked out and lets their reply back in; an IPS actively inspects luggage for hidden weapons and stops threats inline.",
-        what: "ACLs filter top-down with an implicit `deny any` at the end. Stateful Firewalls track session state (SYN/ACK/FIN). Next-Gen Firewalls (NGFW) add L7 App-ID, TLS inspection, and inline IPS (Intrusion Prevention System, vs passive IDS alerting).",
-        why: "Perimeter defense alone fails once an attacker lands on one endpoint; micro-segmentation and East-West firewalling contain lateral movement.",
-        how: "Order matters! Put specific `permit`/`deny` rules BEFORE broad rules, because evaluation stops at the FIRST match.",
-        realWorld: "Always place a DMZ (Demilitarized Zone) on its own firewall interface for public web/mail servers so a compromised web server cannot directly reach internal HR/Finance VLANs.",
-        commonMistakes: "Placing `deny ip any any` above a new `permit` rule — ACLs stop processing at the first match!"
+        title: "Security Principles, ACLs, Stateful Firewalls & IDS/IPS",
+        analogy: "A stateless ACL is a guard checking tickets both entering and leaving; a Stateful Firewall remembers who exited and lets their reply back in; an IPS actively inspects bags inline and confiscates threats.",
+        what: "Network defense protects Confidentiality, Integrity, and Availability (CIA Triad) via Defense-in-Depth. Stateless ACLs filter L3/L4 headers top-down with an implicit `deny any` at the end. Stateful Firewalls track session state; NGFWs add L7 App-ID, TLS inspection, and inline IPS (vs passive out-of-band IDS).",
+        why: "Perimeter defense alone fails once malware lands on one endpoint; layered ACLs, zones, and inline IPS contain lateral spread.",
+        how: "ACLs use **Wildcard Masks** (`0` = must match, `255` = don't care; e.g., `10.10.10.0 0.0.0.255` matches `/24`). Evaluation stops at the **FIRST matching rule**, so place specific permits/denies above broad rules! Stateful firewalls inspect `SYN`, create a 5-tuple session entry, and fast-path return `SYN-ACK` and data packets.",
+        realWorld: "Always place public web/mail servers in an isolated **DMZ** zone so a compromised web server cannot directly reach internal HR/Finance VLANs.",
+        commonMistakes: "Adding a new `permit` line at the bottom of an ACL after a broad `deny ip any any` - it is unreachable dead code!",
+        cliTitle: "Extended ACL Wildcard & Top-Down Evaluation",
+        cliExample: "ip access-list extended CORP_TO_SERVERS\n ! Specific permits FIRST\n permit tcp 10.10.10.0 0.0.0.255 10.10.60.0 0.0.0.255 eq 443\n permit tcp 10.10.10.0 0.0.0.255 10.10.60.0 0.0.0.255 eq 22\n ! Explicitly log & block management VLAN access\n deny ip any 10.10.70.0 0.0.0.255 log\n ! Implicit deny ip any any applies automatically"
       },
       {
-        title: "NAT/PAT, VPNs (IPsec & TLS), 802.1X NAC & Zero Trust",
-        analogy: "NAT/PAT is a corporate receptionist sharing one public phone number across 500 internal extensions. Zero Trust checks your badge at EVERY vault door, not just the front lobby.",
-        what: "Static NAT maps 1:1 (DMZ server); PAT (NAT Overload) maps thousands of private IPs to 1 public IP via unique ports. IPsec VPN (IKEv2 + ESP) encrypts site-to-site WAN traffic; SSL/TLS VPN (or WireGuard) serves remote laptops. 802.1X NAC authenticates devices via EAP + RADIUS before unlocking switch ports.",
-        why: "Castle-and-moat networking assumed everyone inside the LAN was safe. Cloud apps, remote work, and ransomware proved every connection must be authenticated, encrypted, and least-privileged.",
-        how: "Secure management planes using SSHv2, out-of-band Management VLANs, SNMPv3, NTP with authentication, and RBAC via TACACS+.",
-        realWorld: "Zero Trust Network Access (ZTNA) replaces broad full-tunnel VPN access with identity-aware per-app access checks (user + MFA + healthy OS + EDR check).",
-        commonMistakes: "Assuming NAT is a security firewall! NAT hides internal addressing, but true security requires explicit stateful firewall policies and segmentation."
+        title: "NAT, PAT & VPN Cryptography (IPsec & TLS VPN)",
+        analogy: "PAT is a corporate receptionist sharing one public phone number across 500 internal extensions; IPsec is sealing every office parcel inside an armored truck between two branches.",
+        what: "Static NAT maps 1 private IP <-> 1 public IP (for DMZ servers). **PAT (NAT Overload)** maps thousands of private `IP:Port` sockets to 1 public IP using unique translated source ports. **IPsec** encrypts Site-to-Site WAN tunnels; **SSL/TLS VPNs** (or WireGuard) connect remote laptops.",
+        why: "Conserves scarce public IPv4 addresses and protects confidential corporate traffic crossing untrusted public ISP backbones.",
+        how: "IPsec **IKEv2** (UDP 500, or UDP 4500 when NAT-Traversal is detected) authenticates peers (certificates/PSK) and negotiates symmetric AES-GCM keys. Then **ESP (IP Protocol 50)** encrypts + integrity-checks packets. **Tunnel Mode** (Site-to-Site) wraps the entire original IP packet inside a new outer IP header; **Transport Mode** keeps the original IP header (often paired with GRE).",
+        realWorld: "Remember IPsec adds ~56-73 bytes of overhead; clamp TCP MSS to `1360` bytes on tunnel interfaces to prevent Path MTU fragmentation blackholes.",
+        commonMistakes: "Assuming NAT is a security firewall! NAT breaks unsolicited inbound connections by side effect, but true security requires explicit stateful zone policies and segmentation.",
+        table: {
+          headers: ["NAT Variant", "Mapping Rule", "Primary Use Case"],
+          rows: [
+            ["Static NAT (1:1)", "1 Private IP <-> 1 Public IP", "Exposing dedicated servers with consistent IP"],
+            ["Dynamic NAT", "N Private IPs -> Pool of M Public IPs", "Legacy outbound pools (exhausts if N > M)"],
+            ["PAT / Overload", "Thousands of Private IP:Ports -> 1 Public IP", "Standard home/enterprise outbound Internet"],
+            ["Destination NAT (DNAT)", "Public IP:Port -> Internal DMZ IP:Port", "Port forwarding / Load Balancer VIPs"],
+            ["NAT64", "IPv6 Client -> IPv4 Server translation", "IPv6-only mobile/cloud networks reaching IPv4"]
+          ]
+        }
+      },
+      {
+        title: "802.1X NAC, Zero Trust & Secure Management Plane",
+        analogy: "Traditional castle-and-moat trusted everyone inside the lobby; Zero Trust checks your badge, fingerprint, and laptop health at EVERY vault door.",
+        what: "**802.1X NAC** authenticates endpoints at switch ports/Wi-Fi before granting LAN access. **Zero Trust (ZTNA)** replaces broad network-level VPNs with identity- and posture-verified per-application access. Secure management locks down SSHv2, SNMPv3, Syslog-TLS, and TACACS+.",
+        why: "Remote work, SaaS, and ransomware mean the 'trusted internal LAN' assumption no longer holds.",
+        how: "In 802.1X, the switch/AP (**Authenticator**) drops all user IP traffic on an unauthenticated port, allowing only **EAPOL** frames to pass to the **RADIUS** server. Upon valid certificate/credential verification, RADIUS returns `Access-Accept` + dynamic VLAN/ACL.",
+        realWorld: "Always place switch/router/AP management interfaces in an isolated Management VLAN (e.g., VLAN 70) reachable only via MFA-protected jump hosts.",
+        commonMistakes: "Leaving Telnet, HTTP management GUIs, or default vendor credentials enabled on switches and printers.",
+        techDeepDive: [
+          { label: "Layer 2 Attacks & Switch Mitigations", detail: "MAC Flooding (CAM overflow -> Port Security max-MAC limit); ARP Spoofing (-> Dynamic ARP Inspection); Rogue DHCP (-> DHCP Snooping trust); VLAN Hopping double-tagging / DTP (-> `switchport nonegotiate` + dedicated unused Native VLAN)." }
+        ]
       }
     ],
     quiz: [
@@ -288,9 +370,9 @@ window.NetPortal.Modules.push(
           "It triggers a DHCP renewal"
         ],
         correct: 1,
-        explainCorrect: "Firewalls and ACLs end with an invisible/implicit `deny all` (default-deny), dropping unmatched traffic.",
+        explainCorrect: "Firewalls and ACLs end with an implicit `deny all` (default-deny), dropping unmatched traffic.",
         explainWrong: "Default-allow would leave networks exposed.",
-        lessonRef: "Firewalls, ACLs, Stateful Inspection & IDS/IPS"
+        lessonRef: "Security Principles, ACLs, Stateful Firewalls & IDS/IPS"
       },
       {
         level: "Intermediate",
@@ -304,7 +386,7 @@ window.NetPortal.Modules.push(
         correct: 1,
         explainCorrect: "PAT tracks `(Internal IP, Internal Port) <-> (Public IP, Unique Mapped Port)` so return packets route cleanly back to the exact requesting host.",
         explainWrong: "Public IP remains fixed; ports distinguish sessions.",
-        lessonRef: "NAT/PAT, VPNs (IPsec & TLS), 802.1X NAC & Zero Trust"
+        lessonRef: "NAT, PAT & VPN Cryptography (IPsec & TLS VPN)"
       },
       {
         level: "Advanced",
@@ -317,8 +399,8 @@ window.NetPortal.Modules.push(
         ],
         correct: 1,
         explainCorrect: "IDS is passive/detective (copy of traffic); IPS is inline/preventive (traffic flows through it so it can block exploits in real time).",
-        explainWrong: "Both analyze L3–L7 signatures and anomalies.",
-        lessonRef: "Firewalls, ACLs, Stateful Inspection & IDS/IPS"
+        explainWrong: "Both analyze L3-L7 signatures and anomalies.",
+        lessonRef: "Security Principles, ACLs, Stateful Firewalls & IDS/IPS"
       }
     ]
   },
@@ -329,14 +411,14 @@ window.NetPortal.Modules.push(
     number: 12,
     title: "Network Troubleshooting Methodology & Tools",
     level: "Advanced",
-    duration: "55 min",
-    summary: "Master systematic OSI-layered troubleshooting (Bottom-Up, Top-Down, Divide-and-Conquer) and real CLI tools: ping, traceroute, ip/ipconfig, dig/nslookup, arp, ss/netstat, route, tcpdump, and Wireshark.",
+    duration: "65 min",
+    summary: "Master systematic OSI-layered troubleshooting (Bottom-Up, Top-Down, Divide-and-Conquer), failure signatures (duplex, VLAN, DNS, DHCP, MTU blackholes, asymmetric routing), and the full CLI + Wireshark/tcpdump diagnostic arsenal.",
     labId: "noc_troubleshoot",
     keyTerms: [
-      { term: "Divide-and-Conquer", def: "Start at Layer 3 (`ping` IP) — if it works, troubleshoot L4–L7 (ports/DNS/TLS); if it fails, check L1–L3 (link/VLAN/IP/route)." },
-      { term: "dig / nslookup", def: "Queries DNS records directly to separate DNS failures from IP connectivity failures." },
-      { term: "traceroute / tracert", def: "Uses incrementing IP TTL values (1, 2, 3...) to reveal every Layer 3 hop and where latency or drops begin." },
-      { term: "tcpdump / Wireshark", def: "Packet capture tools exposing exact L2–L7 headers, TCP retransmissions, resets, and TLS handshakes." }
+      { term: "Divide-and-Conquer", def: "Start at L3 (`ping` IP) -> if OK, troubleshoot L4-L7 (ports/DNS/TLS); if fail, check L1-L3 (link/VLAN/ARP/route)." },
+      { term: "PMTUD Blackhole", def: "Large packets drop silently over VPN/VXLAN tunnels when DF=1 and ICMP Frag Needed is blocked." },
+      { term: "RST vs Timeout", def: "TCP `Connection Refused` (RST) means host reached & port closed; `Timed Out` means firewall silent drop or routing blackhole." },
+      { term: "tcpdump / Wireshark", def: "Packet capture revealing exact L2-L7 headers, DupACKs, retransmissions, DNS RCODEs, and TLS alerts." }
     ],
     diagramSvg: `
       <svg viewBox="0 0 820 175" class="sim-svg">
@@ -346,47 +428,71 @@ window.NetPortal.Modules.push(
 
         <line x1="340" y1="74" x2="190" y2="104" stroke="#f43f5e" stroke-width="2"/>
         <line x1="480" y1="74" x2="630" y2="104" stroke="#10b981" stroke-width="2"/>
-        <text x="235" y="92" fill="#fb7185" font-size="10.5" font-weight="700">FAILS (L1–L3 Issue)</text>
-        <text x="530" y="92" fill="#34d399" font-size="10.5" font-weight="700">SUCCEEDS (L4–L7 Issue)</text>
+        <text x="235" y="92" fill="#fb7185" font-size="10.5" font-weight="700">FAILS (L1-L3 Issue)</text>
+        <text x="530" y="92" fill="#34d399" font-size="10.5" font-weight="700">SUCCEEDS (L4-L7 Issue)</text>
 
         <rect x="35" y="105" width="330" height="58" rx="8" fill="rgba(244,63,94,0.1)" stroke="#f43f5e"/>
-        <text x="200" y="125" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700">Check Cable/Wi-Fi -> ip addr -> ping GW -> arp</text>
+        <text x="200" y="125" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700">Check Link -> ipconfig -> ping GW -> arp</text>
         <text x="200" y="145" text-anchor="middle" fill="#94a3b8" font-size="10.5">Verify VLAN, Mask, Default Route &amp; traceroute</text>
 
         <rect x="455" y="105" width="330" height="58" rx="8" fill="rgba(16,185,129,0.1)" stroke="#10b981"/>
-        <text x="620" y="125" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700">Check DNS (dig) -> Port (nc/ss) -> Firewall</text>
+        <text x="620" y="125" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700">Check DNS (Resolve-DnsName) -> Port (Test-NetConnection)</text>
         <text x="620" y="145" text-anchor="middle" fill="#94a3b8" font-size="10.5">Verify TLS cert, MTU/PMTU, &amp; tcpdump/Wireshark</text>
       </svg>
     `,
     concepts: [
       {
         title: "Systematic Troubleshooting Methodology",
-        analogy: "A good doctor doesn't replace your heart when you have a sore throat — they gather symptoms, isolate the organ system, form a hypothesis, test one change at a time, and verify recovery.",
-        what: "Always follow a structured loop: (1) Define problem & scope (one user vs entire VLAN?), (2) Gather facts (recent changes? CLI outputs), (3) Isolate layer (Bottom-Up L1->L7, Top-Down L7->L1, or Divide-and-Conquer at L3), (4) Fix & verify, (5) Document root cause.",
-        why: "Randomly rebooting switches or editing firewall rules mid-outage hides root causes and often creates second outages.",
-        how: "Divide-and-Conquer is fastest: `ping 127.0.0.1` (local TCP/IP stack) -> `ping <Default Gateway>` (local LAN/VLAN/Wi-Fi) -> `ping <Remote IP>` (routing/WAN) -> `dig <hostname>` (DNS) -> `Test-NetConnection / nc -zv <host> <port>` (L4 firewall/listening service).",
-        realWorld: "MTU blackhole mystery: `ping` (small 64-byte packets) succeeds, SSH logs in, yet large HTTPS downloads hang! Test with DF bit set: `ping -M do -s 1472 <target>` (Linux) or `ping -f -l 1472 <target>` (Windows) to catch GRE/IPsec tunnel MTU clamping issues.",
-        commonMistakes: "Assuming `ping` failure always means the server is down — many cloud firewalls simply drop ICMP Echo while TCP 443 works fine! Always test the actual TCP port too."
+        analogy: "A skilled mechanic never swaps an engine before checking fuel, spark, and error codes. Isolate the failing layer first, change ONE variable at a time, and verify.",
+        what: "Structured troubleshooting follows 6 disciplined steps: (1) Define symptoms & blast radius (1 host, 1 VLAN, or whole site?), (2) Gather facts & recent change logs, (3) Choose an isolation strategy (**Bottom-Up** L1->L7, **Top-Down** L7->L1, or **Divide-and-Conquer** starting at L3), (4) Form hypothesis, (5) Test & apply fix, (6) Verify and document.",
+        why: "Randomly rebooting routers erases volatile ARP/MAC/session state needed to find root cause and often triggers secondary outages.",
+        how: "Divide-and-Conquer sequence: `ping 127.0.0.1` (Windows TCP/IP stack) -> `ipconfig /all` (valid IP/Mask/GW?) -> `ping <Gateway>` (L1/L2 VLAN/ARP/Wi-Fi) -> `ping <Remote IP>` (L3 routing) -> `Resolve-DnsName <hostname>` / `nslookup` (L7 DNS) -> `Test-NetConnection <IP> -Port <Port>` (L4 firewall/service).",
+        realWorld: "Always distinguish `Connection Refused` (immediate TCP `RST`: network path works, target service is down/closed) from `Connection Timed Out` (silent firewall drop or missing return route).",
+        commonMistakes: "Concluding a server is offline solely because `ping` times out - many cloud security groups drop ICMP while serving HTTPS TCP/443 normally!",
+        techDeepDive: [
+          { label: "Interface Status Codes (L1 / L2)", detail: "`up/up` = healthy; `down/down` = L1 physical fault (unplugged, bad SFP, speed mismatch); `up/down` = L1 OK but L2 protocol down (encapsulation/keepalive mismatch); `administratively down/down` = `shutdown` configured; `err-disabled` = tripped by BPDU Guard or Port Security." },
+          { label: "Switch Interface Error Counters", detail: "CRC/FCS errors = bad cable/optic/EMI; Runts (<64B) & Late Collisions = duplex mismatch or excessive cable length; Output Drops = link congestion buffer overflow (needs QoS or higher speed)." }
+        ]
+      },,
+      {
+        title: "Classic L1-L7 Failure Signatures & MTU Blackholes",
+        analogy: "An MTU blackhole is like a courier whose envelopes fit through the mail slot, while large boxes get thrown out silently because the return-receipt postcard ('Too Big!') was blocked.",
+        what: "Experienced engineers recognize recurring protocol failure signatures across physical links, switching, IP/routing, DNS/DHCP, and MTU.",
+        why: "Recognizing signatures cuts Mean Time to Resolution (MTTR) from hours to minutes.",
+        how: "Key signatures: (1) **APIPA `169.254.x.x`**: L1 link is up, but DHCP failed (wrong VLAN or missing `ip helper-address`). (2) **Duplex Mismatch**: link works, but `show interface` shows rising late collisions & CRC errors and TCP crawls at ~2 Mbps. (3) **MTU Blackhole**: 64-byte pings and SSH banners work, yet large TLS/HTTPS payloads hang! Caused when IPsec/GRE/VXLAN shrinks tunnel MTU below 1500 and a firewall blocks `ICMP Type 3 Code 4`.",
+        realWorld: "Fix MTU blackholes permanently with TCP MSS Clamping (`ip tcp adjust-mss 1360`) on VPN/tunnel interfaces.",
+        commonMistakes: "Running `ping` with default 32/64-byte packets and assuming the path is healthy for 1500-byte application traffic.",
+        workedExample: {
+          title: "Diagnosing a Silent IPsec Tunnel MTU Blackhole",
+          steps: [
+            "1. Test standard ping: `ping 10.50.1.10` -> 100% success (64 bytes fits inside 1420B tunnel).",
+            "2. Test max unfragmented Ethernet payload (1500B - 20B IP - 8B ICMP = 1472B) with Don't Fragment bit set: `ping -f -l 1472 10.50.1.10` -> 100% packet loss!",
+            "3. Binary search payload down (`1400` fails, `1360` succeeds) -> confirms effective tunnel MTU is ~1388 bytes and PMTUD ICMP is blocked.",
+            "4. Apply `ip tcp adjust-mss 1340` on tunnel interface -> HTTPS & API transfers immediately recover."
+          ]
+        }
       },
       {
         title: "Essential CLI & Packet Capture Arsenal",
-        analogy: "CLI commands are your stethoscope; `tcpdump` and Wireshark are your MRI scan showing every single byte on the wire.",
-        what: "Every engineer must be fluent with OS and network diagnostics across Windows, Linux, macOS, and network NOS.",
-        why: "GUI dashboards summarize averages; CLI tools reveal exact ARP entries, routing prefixes, listening sockets, and microsecond packet timings.",
-        how: "Master the reference table below and practice in the live NOC Troubleshooting Lab!",
-        realWorld: "Wireshark killer filter for spotting sick TCP streams immediately: `tcp.analysis.retransmission || tcp.analysis.duplicate_ack || tcp.flags.reset == 1`.",
-        commonMistakes: "Running `tcpdump` on a busy 10G server without `-c 500` or host/port filters — filling up `/var/log` disk in seconds!",
+        analogy: "OS CLI commands are your stethoscope; `tcpdump` and Wireshark are your high-speed X-ray showing every single bit on the wire.",
+        what: "Fluency across Windows CLI (`ipconfig`, `Get-NetIPConfiguration`, `ping`, `tracert`, `nslookup`, `Resolve-DnsName`, `arp`, `netstat`, `Get-NetTCPConnection`, `route`) and packet capture (`pktmon`, Wireshark) lets you prove exactly where packets drop.",
+        why: "Dashboards show 5-minute averages; Windows CLI & packet captures reveal microsecond retransmissions, exact DNS RCODEs (`NXDOMAIN`, `SERVFAIL`), and TCP `RST` sources.",
+        how: "On Windows, use `pktmon` (built-in Windows Packet Monitor) or Wireshark with capture filters (`host 10.10.60.50 and tcp port 443`) so captures stay compact and fast.",
+        realWorld: "Top Wireshark display filter for instant health triage: `tcp.analysis.retransmission || tcp.analysis.duplicate_ack || tcp.flags.reset == 1`.",
+        commonMistakes: "Forgetting to disable name resolution in `netstat -ano` (`-n` prevents slow reverse-DNS lookups on every socket!).",
+        cliTitle: "Essential Windows Diagnostic Playbook (CMD & PowerShell)",
+        cliExample: "# 1. Interface, IP, Gateway & ARP\nipconfig /all && route print && arp -a\nPS C:\\> Get-NetIPConfiguration\n\n# 2. Path MTU & Hop-by-Hop Trace\nping -f -l 1472 10.50.1.10                 # Windows PMTUD test\ntracert -d 8.8.8.8                         # Skip reverse-DNS delay\n\n# 3. DNS, Open Sockets & Built-in Windows Packet Capture\nResolve-DnsName www.example.com\nnetstat -ano | findstr :443\npktmon filter add -p 443 && pktmon start --etw -m real-time",
         table: {
-          headers: ["Tool / Command", "OS / Scope", "What It Reveals"],
+          headers: ["Tool / Command", "Windows Shell", "What It Proves"],
           rows: [
-            ["ipconfig /all | ip addr", "Win / Linux", "IP, subnet mask, gateway, DNS servers, link state, MAC"],
-            ["ping / ping -f -l 1472", "All", "L3 reachability, RTT, packet loss, and Path MTU limits"],
-            ["tracert / traceroute", "All", "Hop-by-hop L3 path, routing loops, where packets drop"],
-            ["arp -a / ip neigh", "All", "Cached IP-to-MAC mappings on the local subnet"],
-            ["nslookup / dig +trace", "All", "DNS resolution path, A/AAAA/MX/TXT records, TTL"],
-            ["netstat -ano / ss -tulnp", "Win / Linux", "Open listening ports, active TCP states, owning PID"],
-            ["route print / ip route", "Win / Linux", "Host routing table and active default gateway"],
-            ["tcpdump / Wireshark", "Capture", "Full L2–L7 packet inspection, retransmissions, TLS alerts"]
+            ["ipconfig /all | Get-NetIPConfiguration", "CMD / PowerShell", "IP, subnet mask, gateway, DNS servers, link state, MAC"],
+            ["ping / ping -f -l 1472", "CMD / PowerShell", "L3 reachability, RTT, packet loss, and Path MTU limits"],
+            ["tracert -d | Test-NetConnection -TraceRoute", "CMD / PowerShell", "Hop-by-hop L3 path, routing loops, where packets drop"],
+            ["arp -a | Get-NetNeighbor", "CMD / PowerShell", "Cached IP-to-MAC mappings on the local subnet"],
+            ["nslookup | Resolve-DnsName", "CMD / PowerShell", "DNS delegation path, A/AAAA/MX/TXT records, TTL"],
+            ["netstat -ano | Get-NetTCPConnection", "CMD / PowerShell", "Listening TCP/UDP sockets, states, owning PID"],
+            ["route print | Get-NetRoute", "CMD / PowerShell", "Windows routing table and active default gateway"],
+            ["pktmon / Wireshark", "Windows Capture", "Full L2-L7 packet decode, DupACKs, RSTs, TLS alerts"]
           ]
         }
       }
@@ -406,7 +512,7 @@ window.NetPortal.Modules.push(
         question: "A laptop can `ping 1.1.1.1` with 8 ms latency, and `ping 93.184.216.34` works, yet opening `https://www.example.com` shows `ERR_NAME_NOT_RESOLVED`. What failed?",
         options: ["Physical cable", "Default Gateway", "DNS Resolution", "Duplex negotiation"],
         correct: 2,
-        explainCorrect: "Direct IP pings succeed (proving L1–L3 connectivity), while hostname resolution fails (`ERR_NAME_NOT_RESOLVED`), pointing directly to DNS.",
+        explainCorrect: "Direct IP pings succeed (proving L1-L3 connectivity), while hostname resolution fails (`ERR_NAME_NOT_RESOLVED`), pointing directly to DNS.",
         explainWrong: "Gateway and cable must be working for 1.1.1.1 pings to succeed.",
         lessonRef: "Systematic Troubleshooting Methodology"
       },
@@ -420,9 +526,9 @@ window.NetPortal.Modules.push(
           "Checking MAC address aging timers"
         ],
         correct: 0,
-        explainCorrect: "IPsec headers add ~50–70 bytes of overhead, shrinking tunnel MTU below 1500. If Path MTU Discovery (ICMP Fragmentation Needed) is blocked, large 1500B segments silently blackhole!",
+        explainCorrect: "IPsec headers add ~50-70 bytes of overhead, shrinking tunnel MTU below 1500. If Path MTU Discovery (ICMP Fragmentation Needed) is blocked, large 1500B segments silently blackhole!",
         explainWrong: "Small packets fit inside the tunnel MTU, which is why tiny pings pass.",
-        lessonRef: "Systematic Troubleshooting Methodology"
+        lessonRef: "Classic L1-L7 Failure Signatures & MTU Blackholes"
       }
     ]
   }

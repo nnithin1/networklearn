@@ -48,12 +48,12 @@ window.NetPortal.Modules.push(
     concepts: [
       {
         title: "Designing for Scale, Redundancy & Determinism",
-        analogy: "A home router is a bicycle — cheap and easy to fix by rebooting. An enterprise network is a commercial airliner: twin engines (dual power/dual links), autopilot failover (HSRP/OSPF), black-box telemetry (Syslog/NetFlow), and strict pre-flight checklists (Change Management).",
+        analogy: "A home router is a bicycle - cheap and easy to fix by rebooting. An enterprise network is a commercial airliner: twin engines (dual power/dual links), autopilot failover (HSRP/OSPF), black-box telemetry (Syslog/NetFlow), and strict pre-flight checklists (Change Management).",
         what: "Enterprise networks integrate Campus LANs, Branch Offices, Remote ZTNA/VPN users, On-Prem Data Centers, and Public Clouds under unified security, IP addressing, and SLA monitoring.",
         why: "A 1-hour core outage at a 5,000-person company halts phones, ERP, email, badge readers, and payment terminals, costing tens or hundreds of thousands of dollars.",
-        how: "Design pillars: (1) **Modularity** (predictable per-floor & per-branch templates), (2) **Redundancy** (dual fiber paths, dual PSUs, Active/Standby or Active/Active firewalls), (3) **Segmentation** (VLANs + VRFs + Zones), (4) **Documentation** (updated L1–L3 diagrams, IPAM, runbooks).",
+        how: "Design pillars: (1) **Modularity** (predictable per-floor & per-branch templates), (2) **Redundancy** (dual fiber paths, dual PSUs, Active/Standby or Active/Active firewalls), (3) **Segmentation** (VLANs + VRFs + Zones), (4) **Documentation** (updated L1-L3 diagrams, IPAM, runbooks).",
         realWorld: "Even the best redundancy fails if both 'redundant' ISP fibers run through the exact same street conduit and a single backhoe cuts both! Always verify physical carrier diversity.",
-        commonMistakes: "Outdated Visio diagrams and spreadsheets nobody updates — leading to IP conflicts and mystery outages during emergencies."
+        commonMistakes: "Outdated Visio diagrams and spreadsheets nobody updates - leading to IP conflicts and mystery outages during emergencies."
       }
     ],
     quiz: [
@@ -140,7 +140,7 @@ window.NetPortal.Modules.push(
         why: "Classic 3-Tier relied on STP blocking half the uplinks and suffered bottlenecks when server-to-server (East-West) microservice traffic exploded in data centers.",
         how: "Spine-Leaf uses Layer 3 ECMP across all uplinks (no STP blocked ports!) so any Leaf reaches any other Leaf in an identical hop count (Leaf -> Spine -> Leaf), scaling horizontally simply by adding Spine or Leaf switches.",
         realWorld: "Rule of thumb: Never connect Spine switches directly to each other, and never connect Leaf switches directly to each other (except MLAG/vPC peer-links for dual-homed servers).",
-        commonMistakes: "Putting firewall ACLs or NAT on Core switches — keep the Core lean and ultra-fast; enforce policies at Distribution or dedicated Security/Firewall edges."
+        commonMistakes: "Putting firewall ACLs or NAT on Core switches - keep the Core lean and ultra-fast; enforce policies at Distribution or dedicated Security/Firewall edges."
       }
     ],
     quiz: [
@@ -219,7 +219,7 @@ window.NetPortal.Modules.push(
         why: "If a visitor on Guest Wi-Fi (VLAN 50) has malware, VLAN isolation + Guest ACLs guarantee they cannot scan Finance PCs (VLAN 30) or SSH into switches (VLAN 70).",
         how: "Create VLANs on all switches -> assign Access ports (`switchport access vlan 30`) -> allow only needed VLANs on Trunks (`switchport trunk allowed vlan 10,20,30,40,50,60,70`) -> enforce ACLs/Firewall rules at the L3 boundary (SVI or Internal Firewall).",
         realWorld: "Always pair 1 VLAN = 1 IP Subnet cleanly (e.g., VLAN `X` -> `10.10.X.0/24`). Never put two different IP subnets on the same VLAN, or broadcasts mix!",
-        commonMistakes: "Enabling `ip routing` on the Distribution switch and forgetting to add ACLs/Firewall rules — by default, a Layer 3 switch routes ALL SVIs to ALL SVIs, accidentally letting Guest VLAN 50 reach Finance VLAN 30!"
+        commonMistakes: "Enabling `ip routing` on the Distribution switch and forgetting to add ACLs/Firewall rules - by default, a Layer 3 switch routes ALL SVIs to ALL SVIs, accidentally letting Guest VLAN 50 reach Finance VLAN 30!"
       }
     ],
     quiz: [
@@ -280,7 +280,7 @@ window.NetPortal.Modules.push(
     keyTerms: [
       { term: "HSRP / VRRP (FHRP)", def: "First-Hop Redundancy Protocols sharing a virtual gateway IP/MAC across two routers so LAN hosts survive a router crash." },
       { term: "ECMP", def: "Equal-Cost Multi-Path routing hashing flows across multiple equal-metric paths simultaneously." },
-      { term: "Route Redistribution", def: "Injecting routes from one protocol (e.g. OSPF) into another (e.g. BGP) — requires tagging/filtering to avoid loops!" },
+      { term: "Route Redistribution", def: "Injecting routes from one protocol (e.g. OSPF) into another (e.g. BGP) - requires tagging/filtering to avoid loops!" },
       { term: "vPC / StackWise / MLAG", def: "Multi-chassis link aggregation turning two physical switches into one logical L2/L3 pair." }
     ],
     diagramSvg: `
@@ -308,7 +308,7 @@ window.NetPortal.Modules.push(
         why: "Even if you buy two Distribution routers, a PC pointing statically to `.2` dies when Router 1 reboots unless FHRP provides a floating virtual `.1`.",
         how: "Active router answers ARP for `.1` with the virtual MAC (`0000.5e00.01XX` for VRRP). Combine with **BFD (Bidirectional Forwarding Detection)** for <100 ms dead-peer detection. For routing between OSPF (campus) and BGP (WAN), use route-maps + route tagging during redistribution so routes never feed back in loops.",
         realWorld: "Always redistribute ONLY summarized campus blocks (e.g. `10.10.0.0/16`) into WAN BGP rather than leaking 50 flapping `/24` LAN interfaces globally.",
-        commonMistakes: "Doing two-way mutual route redistribution between OSPF and EIGRP/BGP without route tags or prefix-lists — a classic cause of sub-optimal routing and routing loops!"
+        commonMistakes: "Doing two-way mutual route redistribution between OSPF and EIGRP/BGP without route tags or prefix-lists - a classic cause of sub-optimal routing and routing loops!"
       }
     ],
     quiz: [
@@ -385,7 +385,7 @@ window.NetPortal.Modules.push(
     concepts: [
       {
         title: "Zone-Based Enterprise Firewalling & East-West Defense",
-        analogy: "A submarine has watertight bulkheads between compartments so flooding in one room doesn't sink the entire vessel — Internal Segmentation Firewalls are your network's watertight bulkheads.",
+        analogy: "A submarine has watertight bulkheads between compartments so flooding in one room doesn't sink the entire vessel - Internal Segmentation Firewalls are your network's watertight bulkheads.",
         what: "Enterprise firewalls enforce Zone-to-Zone policies (`Trust -> Untrust`, `Untrust -> DMZ`, `User -> DC-App`) using Application-Aware NGFW inspection (detecting SSH tunneling on port 443, blocking malware signatures, and terminating TLS/IPsec).",
         why: "If an employee opens a phishing attachment in the Campus Trust Zone, perimeter firewalls never even see lateral SMB/RDP attacks moving East-West toward Data Center servers unless an Internal Segmentation Firewall (ISFW) sits in between.",
         how: "HA pairs sync state tables continuously over a dedicated HA link. Rules follow Least Privilege: specify exact Source Zone, Source Subnet/User Identity, Destination Zone, Destination IP, Application/Port, and Action + Logging.",
@@ -444,7 +444,7 @@ window.NetPortal.Modules.push(
     summary: "Compare MPLS, Dedicated Internet Access (DIA), Broadband/5G cellular backup, Site-to-Site IPsec VPNs, and modern SD-WAN application-aware steering across HQ, branches, and cloud.",
     labId: "ospf_bgp",
     keyTerms: [
-      { term: "MPLS", def: "Carrier-managed private WAN using short labels (LSPs) with strict QoS SLAs — high reliability, higher cost." },
+      { term: "MPLS", def: "Carrier-managed private WAN using short labels (LSPs) with strict QoS SLAs - high reliability, higher cost." },
       { term: "DIA (Dedicated Internet Access)", def: "Symmetric enterprise fiber with guaranteed SLA bandwidth and static IPs, vs cheaper asymmetric broadband." },
       { term: "SD-WAN", def: "Software-Defined WAN abstracting MPLS + DIA + 5G into encrypted IPsec overlays steered dynamically by real-time loss/jitter." },
       { term: "Local Internet Breakout", def: "Sending SaaS/Cloud traffic (M365, Zoom) straight out a branch's local DIA link instead of backhauling to HQ." }
@@ -467,7 +467,7 @@ window.NetPortal.Modules.push(
         why: "When Microsoft 365, Zoom, and AWS replaced on-prem HQ servers, hair-pinning branch cloud traffic through HQ wasted expensive MPLS bandwidth and added 60+ ms of lag.",
         how: "SD-WAN continuously measures packet loss, latency, and jitter across every underlay link (Active-Active!). If DIA starts dropping 3% of packets ('brownout' where the link is still technically UP), SD-WAN seamlessly shifts VoIP flows to MPLS or 5G in milliseconds without dropping the call!",
         realWorld: "Classic enterprise branch template: Primary 1G DIA + Secondary Broadband/LTE 5G + Local SaaS Breakout + Automated IPsec overlay back to HQ & Cloud VPCs.",
-        commonMistakes: "Assuming SD-WAN fixes bad ISP physics — SD-WAN cannot create bandwidth out of thin air; if both underlays share the same congested local tower or conduit, calls still suffer."
+        commonMistakes: "Assuming SD-WAN fixes bad ISP physics - SD-WAN cannot create bandwidth out of thin air; if both underlays share the same congested local tower or conduit, calls still suffer."
       }
     ],
     quiz: [
@@ -547,7 +547,7 @@ window.NetPortal.Modules.push(
         why: "Companies need consistent policies across every conference room, dynamic channel tuning when neighbors appear, and identity-based VLAN assignment without sharing static passwords.",
         how: "On `Corp-WiFi`, client connects via 802.1X -> AP forwards EAPOL frames to **RADIUS** -> RADIUS verifies AD user/machine certificate (**EAP-TLS**) and returns an `Access-Accept` with optional Dynamic VLAN ID (e.g., Engineering -> VLAN 40, Contractor -> VLAN 50).",
         realWorld: "Always disable legacy 802.11b rates (1, 2, 5.5, 11 Mbps) on enterprise SSIDs! Low basic data rates force management beacons to crawl across huge distances, eating up precious airtime.",
-        commonMistakes: "Broadcasting 6+ SSIDs per AP! Every SSID sends beacons every 102.4 ms on every channel — 8 SSIDs can waste >25% of your wireless airtime on empty beacons alone! Stick to 2–3 SSIDs max and use Dynamic VLANs."
+        commonMistakes: "Broadcasting 6+ SSIDs per AP! Every SSID sends beacons every 102.4 ms on every channel - 8 SSIDs can waste >25% of your wireless airtime on empty beacons alone! Stick to 2-3 SSIDs max and use Dynamic VLANs."
       }
     ],
     quiz: [
@@ -626,9 +626,9 @@ window.NetPortal.Modules.push(
         analogy: "VXLAN is shipping a complete office desk inside a standardized shipping container (UDP packet): the Spine highway only cares about container shipping labels (L3 IP), while VMs inside think they sit on the exact same Ethernet switch!",
         what: "Modern virtualization and Kubernetes clusters need VMs to live-migrate across racks keeping their same IP/MAC, yet traditional VLANs max out at 4,094 IDs and break when stretched over L2 STP. **VXLAN** (24-bit VNI = 16.7 million segments!) tunnels L2 frames inside UDP/4789 over a pure L3 Spine-Leaf fabric, while **EVPN** advertises MAC/IP locations via BGP.",
         why: "Combines the stability and ECMP bandwidth of Layer 3 routing with the tenant isolation and workload mobility of Layer 2 overlays.",
-        how: "Raise Data Center MTU to **9000–9216 bytes (Jumbo Frames)** on Spine/Leaf interfaces so the 50-byte VXLAN encapsulation header never fragments 1500-byte tenant packets! Storage networks (iSCSI, NVMe/TCP, Fibre Channel) use dedicated lossless queues (PFC/ECN) or separate SAN switches.",
+        how: "Raise Data Center MTU to **9000-9216 bytes (Jumbo Frames)** on Spine/Leaf interfaces so the 50-byte VXLAN encapsulation header never fragments 1500-byte tenant packets! Storage networks (iSCSI, NVMe/TCP, Fibre Channel) use dedicated lossless queues (PFC/ECN) or separate SAN switches.",
         realWorld: "VMware NSX, Cisco ACI, Arista EVPN, and Kubernetes Cilium/Calico CNIs all use VXLAN/GENEVE overlay concepts.",
-        commonMistakes: "Forgetting to raise underlay MTU above 1550 bytes when enabling VXLAN — causing mysterious silent fragmentation drops on large payloads!"
+        commonMistakes: "Forgetting to raise underlay MTU above 1550 bytes when enabling VXLAN - causing mysterious silent fragmentation drops on large payloads!"
       }
     ],
     quiz: [
@@ -662,7 +662,7 @@ window.NetPortal.Modules.push(
       },
       {
         level: "Advanced",
-        question: "Why must Data Center Spine-Leaf underlay links be configured with Jumbo MTU (e.g., 9000–9216 bytes) before enabling VXLAN?",
+        question: "Why must Data Center Spine-Leaf underlay links be configured with Jumbo MTU (e.g., 9000-9216 bytes) before enabling VXLAN?",
         options: [
           "BGP requires 9000-byte packets",
           "VXLAN adds ~50 bytes of outer Ethernet+IP+UDP+VXLAN headers; a standard 1500B underlay MTU would fragment or drop 1500B tenant frames",
@@ -705,12 +705,12 @@ window.NetPortal.Modules.push(
     concepts: [
       {
         title: "Cloud Networking Across AWS, Azure & Google Cloud",
-        analogy: "A Cloud VPC/VNet is a software-defined apartment complex where you draw your own subnets, route tables, and security rules in code — without ever touching a physical fiber patch cable.",
+        analogy: "A Cloud VPC/VNet is a software-defined apartment complex where you draw your own subnets, route tables, and security rules in code - without ever touching a physical fiber patch cable.",
         what: "Every hyperscaler provides identical core networking primitives under slightly different names (see comparison table below). Notice a critical architectural difference: AWS/Azure VPCs/VNets are **regional** (subnets live in 1 Availability Zone in AWS, or span a region in Azure), whereas a **GCP VPC is global** (spanning multiple regions automatically with regional subnets!).",
         why: "Cloud engineers must prevent overlapping CIDR blocks (`10.0.0.0/16` everywhere!) before peering VPCs or linking to on-premises HQ.",
         how: "VPC Peering is **non-transitive** (if A peers with B, and B peers with C, A CANNOT reach C!). To build hub-and-spoke across dozens of VPCs and hybrid offices, deploy **AWS Transit Gateway**, **Azure Virtual WAN / Hub VNet**, or **GCP NCC**.",
-        realWorld: "Private app instances needing `apt update` or third-party APIs without receiving unsolicited inbound Internet traffic sit in a Private Subnet routing `0.0.0.0/0 -> NAT Gateway` (which resides in a Public Subnet).",
-        commonMistakes: "Putting a NAT Gateway inside a Private Subnet (it won't reach the Internet — NAT Gateways MUST live in a Public Subnet that routes to an IGW!), or blocking ephemeral ports `1024–65535` on a stateless NACL!",
+        realWorld: "Private app instances needing Windows Updates (`WSUS/Windows Update`) or third-party APIs without receiving unsolicited inbound Internet traffic sit in a Private Subnet routing `0.0.0.0/0 -> NAT Gateway` (which resides in a Public Subnet).",
+        commonMistakes: "Putting a NAT Gateway inside a Private Subnet (it won't reach the Internet - NAT Gateways MUST live in a Public Subnet that routes to an IGW!), or blocking ephemeral ports `1024-65535` on a stateless NACL!",
         table: {
           headers: ["Concept", "AWS", "Microsoft Azure", "Google Cloud (GCP)"],
           rows: [
@@ -743,7 +743,7 @@ window.NetPortal.Modules.push(
         question: "VPC-A is peered with VPC-B, and VPC-B is peered with VPC-C. Can an instance in VPC-A reach VPC-C over those peerings?",
         options: [
           "Yes, peering is automatically transitive",
-          "No — VPC peering is non-transitive; use a Transit Gateway or direct peering between A and C",
+          "No - VPC peering is non-transitive; use a Transit Gateway or direct peering between A and C",
           "Yes, if you enable ARP",
           "Only over UDP port 53"
         ],
@@ -757,12 +757,12 @@ window.NetPortal.Modules.push(
         question: "An engineer edits an AWS Network ACL (NACL) to allow inbound TCP 443 and outbound TCP 443, and blocks everything else. Why do HTTPS requests suddenly hang?",
         options: [
           "Security Groups don't support port 443",
-          "NACLs are stateless! Return traffic leaves toward the client's ephemeral port (1024–65535), which was blocked outbound",
+          "NACLs are stateless! Return traffic leaves toward the client's ephemeral port (1024-65535), which was blocked outbound",
           "IGWs reject TLS 1.3",
           "NAT Gateways block port 443"
         ],
         correct: 1,
-        explainCorrect: "Unlike Stateful Security Groups, Stateless NACLs inspect inbound and outbound rules independently — responses go to client ephemeral ports `1024–65535`, not port `443`!",
+        explainCorrect: "Unlike Stateful Security Groups, Stateless NACLs inspect inbound and outbound rules independently - responses go to client ephemeral ports `1024-65535`, not port `443`!",
         explainWrong: "Port 443 is the server destination port, not the client's ephemeral source port.",
         lessonRef: "Cloud Networking Across AWS, Azure & Google Cloud"
       }
@@ -797,9 +797,9 @@ window.NetPortal.Modules.push(
         title: "Observability, Config Backups & Disciplined Operations",
         analogy: "SNMP checks the car's speedometer, Syslog logs the 'Check Engine' warning codes, and NetFlow shows every passenger and destination on the highway.",
         what: "A mature NOC combines four visibility pillars: **Metrics** (SNMPv3 / gNMI interface utilization, CRC errors, optical dBm), **Logs** (centralized NTP-synced Syslog), **Flows** (NetFlow/IPFIX bandwidth & threat analytics), and **Synthetic Probes** (continuous active ping/DNS/HTTP checks from branches).",
-        why: "You cannot manage what you don't measure — alerting when a link hits 75% utilization lets you upgrade circuits months BEFORE users experience packet loss.",
+        why: "You cannot manage what you don't measure - alerting when a link hits 75% utilization lets you upgrade circuits months BEFORE users experience packet loss.",
         how: "Automated tools (Oxidized, RANCID, Ansible/Git) pull device configurations nightly and commit diffs to Git so any unauthorized change or fried switch can be restored identically in minutes. Every production change uses a written Change Plan with validation commands and an explicit backout/rollback timer (e.g., `reload in 10` before editing remote WAN ACLs!).",
-        realWorld: "Classic pro move before applying a risky remote firewall/router ACL: schedule `reload in 10` (auto-reboot to saved config) — if you lock yourself out, wait 10 minutes instead of driving 2 hours to the branch!",
+        realWorld: "Classic pro move before applying a risky remote firewall/router ACL: schedule `reload in 10` (auto-reboot to saved config) - if you lock yourself out, wait 10 minutes instead of driving 2 hours to the branch!",
         commonMistakes: "Running SNMPv2c with default community string `public` or `private` in production, or storing Syslog without NTP synchronization (impossible to correlate security incidents across devices!)."
       }
     ],

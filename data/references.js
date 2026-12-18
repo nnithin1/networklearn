@@ -1,33 +1,33 @@
 /* ==========================================================================
-   NetSphere Academy — References, Cheat Sheets, Real-World Scenarios & Exams
+   NetSphere Academy - References, Cheat Sheets, Real-World Scenarios & Exams
    ========================================================================== */
 window.NetPortal = window.NetPortal || {};
 
 window.NetPortal.Sections = [
   {
     id: "sec1",
-    badge: "Path 1 • 12 Modules",
+    badge: "Path 1 | 12 Modules",
     title: "Master Computer Networking",
     subtitle: "From zero networking knowledge to CCNA/CCNP-ready routing, switching, transport, wireless, security, and troubleshooting."
   },
   {
     id: "sec2",
-    badge: "Path 2 • 6 Modules",
+    badge: "Path 2 | 6 Modules",
     title: "How The Internet Works",
     subtitle: "From your device to the world: ISPs, IXPs, undersea fiber optics, BGP routing, DNS hierarchy, TLS, and modern web delivery."
   },
   {
     id: "sec3",
-    badge: "Path 3 • 10 Modules",
+    badge: "Path 3 | 10 Modules",
     title: "Enterprise Network Engineering",
     subtitle: "Real corporate infrastructure: 3-tier & Spine-Leaf fabrics, VLAN segmentation, HSRP/VRRP, NGFWs, SD-WAN, Cloud VPCs, and NOC operations."
   }
 ];
 
 window.NetPortal.Ports = [
-  { port: "20 / 21", proto: "TCP", service: "FTP", encrypted: "No", desc: "Legacy file transfer (Control 21, Data 20) — cleartext credentials" },
+  { port: "20 / 21", proto: "TCP", service: "FTP", encrypted: "No", desc: "Legacy file transfer (Control 21, Data 20) - cleartext credentials" },
   { port: "22", proto: "TCP", service: "SSH / SFTP / SCP", encrypted: "Yes", desc: "Encrypted remote terminal CLI and secure file transfer" },
-  { port: "23", proto: "TCP", service: "Telnet", encrypted: "No", desc: "Legacy unencrypted remote terminal — disable in production" },
+  { port: "23", proto: "TCP", service: "Telnet", encrypted: "No", desc: "Legacy unencrypted remote terminal - disable in production" },
   { port: "25", proto: "TCP", service: "SMTP", encrypted: "Optional", desc: "Mail transfer between mail servers (relay)" },
   { port: "49", proto: "TCP", service: "TACACS+", encrypted: "Yes", desc: "Cisco/Enterprise device admin AAA (full payload encrypted)" },
   { port: "53", proto: "UDP / TCP", service: "DNS", encrypted: "No", desc: "Domain resolution (UDP queries; TCP zone transfers & >512B DNSSEC)" },
@@ -40,13 +40,13 @@ window.NetPortal.Ports = [
   { port: "179", proto: "TCP", service: "BGP", encrypted: "TCP-AO/MD5", desc: "Border Gateway Protocol inter-AS & EVPN routing" },
   { port: "389 / 636", proto: "TCP", service: "LDAP / LDAPS", encrypted: "636 TLS", desc: "Directory queries (Active Directory / OpenLDAP)" },
   { port: "443", proto: "TCP / UDP", service: "HTTPS / QUIC (HTTP/3)", encrypted: "Yes (TLS)", desc: "Encrypted Web, REST APIs, DoH, and TLS VPNs" },
-  { port: "445", proto: "TCP", service: "SMB", encrypted: "v3 opt.", desc: "Windows file sharing — block across untrusted WAN/Internet!" },
+  { port: "445", proto: "TCP", service: "SMB", encrypted: "v3 opt.", desc: "Windows file sharing - block across untrusted WAN/Internet!" },
   { port: "500 / 4500", proto: "UDP", service: "IKEv2 / NAT-T", encrypted: "Yes", desc: "IPsec VPN key negotiation and NAT Traversal encapsulation" },
   { port: "514 / 6514", proto: "UDP / TCP", service: "Syslog / TLS", encrypted: "6514 TLS", desc: "Centralized device logging to SIEM/collector" },
   { port: "587", proto: "TCP", service: "SMTP Submission", encrypted: "STARTTLS", desc: "Authenticated client email submission" },
   { port: "853", proto: "TCP", service: "DoT", encrypted: "Yes (TLS)", desc: "DNS over TLS privacy-preserving name resolution" },
   { port: "1812 / 1813", proto: "UDP", service: "RADIUS", encrypted: "Pwd only", desc: "802.1X Wi-Fi/NAC/VPN Authentication & Accounting" },
-  { port: "3389", proto: "TCP / UDP", service: "RDP", encrypted: "TLS", desc: "Windows Remote Desktop — never expose directly to Internet" },
+  { port: "3389", proto: "TCP / UDP", service: "RDP", encrypted: "TLS", desc: "Windows Remote Desktop - never expose directly to Internet" },
   { port: "4789", proto: "UDP", service: "VXLAN", encrypted: "No (Overlay)", desc: "Data Center L2-over-L3 overlay encapsulation" }
 ];
 
@@ -55,7 +55,7 @@ window.NetPortal.Protocols = [
   { name: "BGP-4", layer: "L7 (Routing)", transport: "TCP 179", desc: "Path-vector routing protocol exchanging prefixes and AS_PATH policies across the Internet & EVPN." },
   { name: "DHCP", layer: "L7", transport: "UDP 67/68", desc: "Assigns IPv4 leases, masks, gateways, and DNS via Discover-Offer-Request-Acknowledge (DORA)." },
   { name: "DNS", layer: "L7", transport: "UDP/TCP 53", desc: "Hierarchical distributed naming system (Root -> TLD -> Authoritative) resolving hostnames to IPs." },
-  { name: "802.1Q", layer: "L2", transport: "Ethernet Tag", desc: "Inserts 4-byte VLAN tag (12-bit VID 1–4094) onto trunk frames to multiplex VLANs." },
+  { name: "802.1Q", layer: "L2", transport: "Ethernet Tag", desc: "Inserts 4-byte VLAN tag (12-bit VID 1-4094) onto trunk frames to multiplex VLANs." },
   { name: "802.1X", layer: "L2", transport: "EAPOL + RADIUS", desc: "Port-based Network Access Control authenticating endpoints before opening switch/Wi-Fi access." },
   { name: "ICMP / ICMPv6", layer: "L3", transport: "IP Proto 1 / 58", desc: "Diagnostics & control errors (Echo Ping, TTL Exceeded, Unreachable, IPv6 NDP)." },
   { name: "IPsec (ESP/IKE)", layer: "L3", transport: "IP 50 / UDP 500", desc: "Encrypts and authenticates IP packets for Site-to-Site WAN VPN tunnels." },
@@ -70,17 +70,17 @@ window.NetPortal.Devices = [
   { name: "Managed L2 Switch", layer: "Layer 2", purpose: "Learns MAC addresses into CAM table, isolates collision domains per port, segments VLANs with 802.1Q & RSTP." },
   { name: "Layer 3 (Multilayer) Switch", layer: "Layer 2 + 3", purpose: "Combines wire-speed ASIC Ethernet switching with SVI Inter-VLAN routing, OSPF, and HSRP/VRRP." },
   { name: "Router / WAN Edge", layer: "Layer 3", purpose: "Interconnects distinct IP networks using Routing Tables, Longest Prefix Match, BGP/OSPF, and WAN circuits." },
-  { name: "Next-Gen Firewall (NGFW)", layer: "Layer 3–7", purpose: "Enforces Zone policies, Stateful Session inspection, App-ID, IPS signatures, NAT/PAT, and IPsec/TLS VPNs." },
-  { name: "Wireless AP & WLC", layer: "Layer 1–2", purpose: "Bridges 802.11 RF clients onto wired Ethernet VLANs; WLC centrally tunes channels, power, and 802.1X." },
-  { name: "Load Balancer / Reverse Proxy", layer: "Layer 4–7", purpose: "Terminates TLS, runs health probes, and distributes client traffic across healthy backend servers." }
+  { name: "Next-Gen Firewall (NGFW)", layer: "Layer 3-7", purpose: "Enforces Zone policies, Stateful Session inspection, App-ID, IPS signatures, NAT/PAT, and IPsec/TLS VPNs." },
+  { name: "Wireless AP & WLC", layer: "Layer 1-2", purpose: "Bridges 802.11 RF clients onto wired Ethernet VLANs; WLC centrally tunes channels, power, and 802.1X." },
+  { name: "Load Balancer / Reverse Proxy", layer: "Layer 4-7", purpose: "Terminates TLS, runs health probes, and distributes client traffic across healthy backend servers." }
 ];
 
 window.NetPortal.TroubleshootingRef = [
   { symptom: "APIPA IP (169.254.x.x)", layer: "L2 / DHCP", cause: "Wrong switch VLAN, missing `ip helper-address`, exhausted DHCP pool, or unplugged cable.", commands: "ipconfig /all, show vlan brief, show ip dhcp pool" },
-  { symptom: "Can ping 1.1.1.1, cannot open websites", layer: "L7 DNS", cause: "Broken DNS server IP, blocked UDP/TCP 53, or expired internal DNS forwarder.", commands: "dig example.com, nslookup, ipconfig /displaydns" },
-  { symptom: "Slow 2 Mbps on 1G link + Late Collisions", layer: "L1 / L2", cause: "Duplex mismatch (one side hardcoded Full, peer Auto -> Half Duplex).", commands: "show interface status, ethtool eth0" },
-  { symptom: "Small pings/SSH work, HTTPS transfers hang", layer: "L3 MTU", cause: "IPsec/GRE/VXLAN tunnel shrunk MTU below 1500 and PMTUD ICMP Fragmentation Needed is blocked.", commands: "ping -M do -s 1472 <ip> (Linux) / ping -f -l 1472 <ip> (Win)" },
-  { symptom: "TCP SYN sent, no SYN-ACK or stalls mid-stream", layer: "L3 / FW", cause: "Firewall rule drop, service not listening, or asymmetric routing bypassing stateful firewall.", commands: "traceroute, ss -tulnp, tcpdump -ni any port 443" }
+  { symptom: "Can ping 1.1.1.1, cannot open websites", layer: "L7 DNS", cause: "Broken DNS server IP, blocked UDP/TCP 53, or expired internal DNS forwarder.", commands: "Resolve-DnsName example.com, nslookup, ipconfig /displaydns" },
+  { symptom: "Slow 2 Mbps on 1G link + Late Collisions", layer: "L1 / L2", cause: "Duplex mismatch (one side hardcoded Full, peer Auto -> Half Duplex).", commands: "show interface status, Get-NetAdapter | fl LinkSpeed,FullDuplex" },
+  { symptom: "Small pings/SSH work, HTTPS transfers hang", layer: "L3 MTU", cause: "IPsec/GRE/VXLAN tunnel shrunk MTU below 1500 and PMTUD ICMP Fragmentation Needed is blocked.", commands: "ping -f -l 1472 <ip>" },
+  { symptom: "TCP SYN sent, no SYN-ACK or stalls mid-stream", layer: "L3 / FW", cause: "Firewall rule drop, service not listening, or asymmetric routing bypassing stateful firewall.", commands: "tracert -d, netstat -ano, pktmon / Wireshark" }
 ];
 
 window.NetPortal.Scenarios = [
@@ -183,11 +183,11 @@ window.NetPortal.Scenarios = [
     title: "8. Engineer Troubleshoots an Unreachable Server",
     tags: ["CLI", "Divide & Conquer", "tcpdump"],
     summary: "Production app `10.10.60.80:8443` stops responding for all Campus users.",
-    diagram: "Client -> ping 10.10.60.80 (OK) -> nc -zv 10.10.60.80 8443 (Refused!) -> Check Server `ss -tulnp`",
+    diagram: "Client -> ping 10.10.60.80 (OK) -> Test-NetConnection 10.10.60.80 -Port 8443 (Refused!) -> Check Server `netstat -ano`",
     steps: [
       "1. `ping 10.10.60.80` succeeds (2 ms) -> proves L1, L2 VLANs, L3 routing, and ARP are healthy!",
-      "2. `nc -zv 10.10.60.80 8443` returns `Connection Refused` (TCP `RST`) -> proves firewall did NOT silently drop it; packet reached server!",
-      "3. SSH to server and run `ss -tulnp | grep 8443` -> nothing listening! App daemon crashed; restarting service restores access."
+      "2. `Test-NetConnection 10.10.60.80 -Port 8443` fails (`TcpTestSucceeded : False` / TCP `RST`) -> proves firewall did NOT silently drop it; packet reached server!",
+      "3. RDP/SSH to server and run `netstat -ano | findstr 8443` -> nothing listening! App service crashed; restarting service restores access."
     ],
     troubleshoot: "Distinguish `Connection Timed Out` (silent firewall drop / routing blackhole) vs `Connection Refused` (host reached, port closed!)."
   },
@@ -199,7 +199,7 @@ window.NetPortal.Scenarios = [
     diagram: "App / AD Login / Browser -> Query Primary DNS (Dead) -> 2s Timeout -> Fallback Secondary DNS",
     steps: [
       "If DHCP only handed out 1 DNS IP (SPOF) and it crashes, ALL hostnames, AD logins, printers, and APIs fail.",
-      "Even with 2 DNS servers, if Primary DNS dies, every lookup stalls 1–2 seconds waiting to fail over to Secondary — making apps feel sluggish.",
+      "Even with 2 DNS servers, if Primary DNS dies, every lookup stalls 1-2 seconds waiting to fail over to Secondary - making apps feel sluggish.",
       "Enterprise fix: Anycast or load-balanced dual AD/DNS servers across separate racks/Availability Zones."
     ],
     troubleshoot: "Always test `ping 1.1.1.1` vs `dig google.com` first during 'everything is down' outages."
@@ -213,7 +213,7 @@ window.NetPortal.Scenarios = [
     steps: [
       "10G Port 1 link-down is detected in <10 ms by hardware Loss-of-Signal (LOS).",
       "LACP removes failed member from Port-Channel and hashes all flows onto surviving 10G Port 2 with zero STP recalculation!",
-      "If Distribution-1 itself loses power, BFD + HSRP/VRRP + OSPF fail over within <1 second — active VoIP calls don't even drop."
+      "If Distribution-1 itself loses power, BFD + HSRP/VRRP + OSPF fail over within <1 second - active VoIP calls don't even drop."
     ],
     troubleshoot: "Test failover during maintenance windows! 'Untested redundancy is just wishful thinking.'"
   }
@@ -266,7 +266,7 @@ window.NetPortal.Exams = {
         "DHCP DORA restarts",
         "SMTP delivers email"
       ], correct: 1, explainCorrect: "Local gateway MAC is resolved (if not cached), TCP connects to :443, and TLS authenticates & derives session keys before encrypted HTTP data.", explainWrong: "Rendering happens after receiving HTTP 200 OK.", lessonRef: "Sec 2 Mod 2" },
-      { level: "Intermediate", question: "Which optical technology sends dozens of distinct laser wavelengths down one single-mode glass strand simultaneously?", options: ["CSMA/CA", "DWDM", "802.1Q", "VLSM"], correct: 1, explainCorrect: "DWDM multiplexes 96+ infrared laser channels over a single 9µm core.", explainWrong: "The others are wireless/L2/IP concepts.", lessonRef: "Sec 2 Mod 5" },
+      { level: "Intermediate", question: "Which optical technology sends dozens of distinct laser wavelengths down one single-mode glass strand simultaneously?", options: ["CSMA/CA", "DWDM", "802.1Q", "VLSM"], correct: 1, explainCorrect: "DWDM multiplexes 96+ infrared laser channels over a single 9um core.", explainWrong: "The others are wireless/L2/IP concepts.", lessonRef: "Sec 2 Mod 5" },
       { level: "Advanced", question: "Why does `1.1.1.1` respond in <10 ms from almost any major city worldwide?", options: [
         "Anycast BGP advertises 1.1.1.0/24 from 300+ global cities so BGP routes users to the nearest POP",
         "It uses UDP broadcast",

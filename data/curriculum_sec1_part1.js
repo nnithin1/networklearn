@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Section 1 (Part 1): Modules 1 - 4
+   Section 1 (Part 1): Modules 1 - 4 (Full Technical Theory Edition)
    ========================================================================== */
 window.NetPortal = window.NetPortal || {};
 window.NetPortal.Modules = window.NetPortal.Modules || [];
@@ -11,118 +11,143 @@ window.NetPortal.Modules.push(
     number: 1,
     title: "Introduction to Networking",
     level: "Beginner",
-    duration: "30 min",
-    summary: "Understand what computer networks are, why they exist, how they evolved from ARPANET to modern cloud fabrics, network types (PAN, LAN, WLAN, MAN, WAN), topologies, and core devices.",
+    duration: "40 min",
+    summary: "Master the foundations of computer networking: packet switching vs circuit switching, network scopes (PAN, LAN, WLAN, MAN, WAN), client-server vs peer-to-peer architectures, physical/logical topologies, and core forwarding devices.",
     labId: "enterprise_arch",
     keyTerms: [
-      { term: "LAN (Local Area Network)", def: "High-speed private network confined to a home, office floor, or campus building." },
-      { term: "WAN (Wide Area Network)", def: "Interconnects geographically separated LANs across cities or continents using ISP circuits." },
-      { term: "Topology", def: "Physical or logical layout of devices and links (Star, Mesh, Bus, Ring, Spine-Leaf)." },
-      { term: "Client-Server vs P2P", def: "Centralized dedicated servers serving clients vs equal peers sharing resources directly." }
+      { term: "Packet Switching", def: "Breaking data into discrete packets that share links dynamically via statistical multiplexing (used by IP/Ethernet)." },
+      { term: "LAN vs WAN", def: "LAN is a high-speed private local network (100 Mbps - 100 Gbps); WAN spans cities/continents over carrier circuits." },
+      { term: "Full Mesh Formula", def: "N*(N-1)/2 dedicated links needed to directly connect N nodes in a full mesh." },
+      { term: "Control vs Data Plane", def: "Control Plane computes paths (OSPF/BGP/STP); Data Plane forwards packets at line rate in hardware." }
     ],
     diagramSvg: `
       <svg viewBox="0 0 820 220" class="sim-svg">
         <rect x="14" y="16" width="180" height="188" rx="12" fill="rgba(59,130,246,0.1)" stroke="#3b82f6"/>
         <text x="104" y="38" text-anchor="middle" fill="#60a5fa" font-size="12" font-weight="700">PAN / Home LAN</text>
         <text x="104" y="65" text-anchor="middle" fill="currentColor" font-size="11">Laptop + Phone (Wi-Fi)</text>
-        <text x="104" y="95" text-anchor="middle" fill="#94a3b8" font-size="11">↓ 802.11ax / Cat6</text>
+        <text x="104" y="95" text-anchor="middle" fill="#94a3b8" font-size="11">v 802.11ax / Cat6</text>
         <text x="104" y="125" text-anchor="middle" fill="currentColor" font-size="11">Home Router / AP</text>
         <text x="104" y="155" text-anchor="middle" fill="#94a3b8" font-size="10.5">192.168.1.0/24</text>
 
         <rect x="218" y="16" width="185" height="188" rx="12" fill="rgba(6,182,212,0.1)" stroke="#06b6d4"/>
         <text x="310" y="38" text-anchor="middle" fill="#22d3ee" font-size="12" font-weight="700">Office Campus LAN</text>
         <text x="310" y="65" text-anchor="middle" fill="currentColor" font-size="11">Star Topology Switches</text>
-        <text x="310" y="95" text-anchor="middle" fill="#94a3b8" font-size="11">↓ 1G/10G Fiber Uplinks</text>
+        <text x="310" y="95" text-anchor="middle" fill="#94a3b8" font-size="11">v 1G/10G Fiber Uplinks</text>
         <text x="310" y="125" text-anchor="middle" fill="currentColor" font-size="11">Core Router + Firewall</text>
         <text x="310" y="155" text-anchor="middle" fill="#94a3b8" font-size="10.5">VLANs 10, 20, 30</text>
 
         <rect x="426" y="16" width="180" height="188" rx="12" fill="rgba(168,85,247,0.1)" stroke="#a855f7"/>
         <text x="516" y="38" text-anchor="middle" fill="#c084fc" font-size="12" font-weight="700">MAN / WAN Backbone</text>
         <text x="516" y="65" text-anchor="middle" fill="currentColor" font-size="11">Metro Fiber &amp; MPLS</text>
-        <text x="516" y="95" text-anchor="middle" fill="#94a3b8" font-size="11">↓ BGP Peering / Subsea</text>
+        <text x="516" y="95" text-anchor="middle" fill="#94a3b8" font-size="11">v BGP Peering / Subsea</text>
         <text x="516" y="125" text-anchor="middle" fill="currentColor" font-size="11">Tier-1 ISP Circuits</text>
         <text x="516" y="155" text-anchor="middle" fill="#94a3b8" font-size="10.5">City-to-Continent Span</text>
 
         <rect x="628" y="16" width="178" height="188" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981"/>
         <text x="717" y="38" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">Data Center Fabric</text>
         <text x="717" y="65" text-anchor="middle" fill="currentColor" font-size="11">Spine-Leaf (Full Mesh)</text>
-        <text x="717" y="95" text-anchor="middle" fill="#94a3b8" font-size="11">↓ 100G/400G East-West</text>
+        <text x="717" y="95" text-anchor="middle" fill="#94a3b8" font-size="11">v 100G/400G East-West</text>
         <text x="717" y="125" text-anchor="middle" fill="currentColor" font-size="11">App + DB Clusters</text>
         <text x="717" y="155" text-anchor="middle" fill="#94a3b8" font-size="10.5">99.999% Redundancy</text>
 
-        <path d="M194 110h24M403 110h23M606 110h22" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#arrow)"/>
+        <path d="M194 110h24M403 110h23M606 110h22" stroke="#22d3ee" stroke-width="2.5"/>
       </svg>
     `,
     concepts: [
       {
-        title: "What is a Computer Network & Why Does It Exist?",
-        analogy: "Think of a city road and postal system: individual houses (computers) are isolated until roads (cables/radio) and street addresses (IP/MAC) connect them to share deliveries, utilities, and services.",
-        what: "A computer network is two or more computing devices interconnected over wired or wireless media to exchange data, share hardware resources, and run distributed applications.",
-        why: "Without networks, data must be physically carried via USB drives ('sneakernet'), centralized databases and cloud services cannot exist, and real-time collaboration fails.",
-        how: "From 1969 ARPANET packet switching to Ethernet (1973), TCP/IP standardization (1983), and modern SD-WAN/cloud fabrics, networks break messages into small packets routed dynamically across shared links.",
-        realWorld: "Home network: Phone & laptop connect over Wi-Fi (WLAN) to an ISP gateway. Office network: 200 workstations connect via Cat6a copper to PoE switches. Data center: Thousands of servers use 100GbE Spine-Leaf fiber fabrics.",
-        commonMistakes: "Confusing 'the Internet' with 'a network'. Your home Wi-Fi still forms a working LAN for local printing and NAS backups even if your ISP WAN link is unplugged."
+        title: "Packet Switching, Evolution & Why Networks Exist",
+        analogy: "Circuit switching is reserving an entire private highway lane from New York to Chicago even when no car is driving on it. Packet switching is normal public highways where thousands of cars (packets) share the road simultaneously.",
+        what: "A computer network is an interconnected system of nodes exchanging structured digital messages over copper, optical fiber, or radio-frequency (RF) links. Modern data networks operate on packet switching rather than legacy telephone circuit switching.",
+        why: "Early ARPANET (1969) proved that slicing data into small, self-addressed packets allows multiple conversations to share expensive links efficiently (statistical multiplexing) and survive individual router or cable failures by rerouting dynamically.",
+        how: "A file or stream is divided into bounded chunks (e.g., 1500-byte packets), each carrying source/destination headers. Routers buffer packets briefly in memory queues and forward them hop-by-hop based on current routing tables. If a link saturates, queues absorb microbursts until buffers fill (causing tail drops).",
+        realWorld: "Home network: Laptop + Smartphone -> Wi-Fi Access Point -> Router -> ISP Fiber. Enterprise: 500 workstations -> PoE Access Switches -> Core Switches -> Perimeter Firewall -> Dual ISPs.",
+        commonMistakes: "Assuming 'no Internet' means 'the network is down'. Your local office LAN still routes internal printing, NAS backups, and local servers even when the ISP WAN link is cut.",
+        techDeepDive: [
+          { label: "Statistical Multiplexing Gain", detail: "Because computer traffic is bursty (idle between clicks/loads), sharing a 1 Gbps link among 100 users delivers near-1G burst speeds to each user instead of locking each to a 10 Mbps static slice." },
+          { label: "ARPANET to TCP/IP (1983)", detail: "Flag Day on Jan 1, 1983 replaced NCP with TCP/IP (RFC 791/793), creating a universal network-layer protocol that runs identically over Ethernet, Wi-Fi, DSL, and 5G." },
+          { label: "Store-and-Forward Queuing", detail: "Every packet hop incurs four delays: Processing (header lookup), Queuing (waiting behind other packets), Transmission/Serialization (bits onto wire), and Propagation (speed of signal)." }
+        ]
       },
       {
-        title: "Network Scopes, Architectures & Topologies",
-        analogy: "PAN is your desk, LAN is your office building, MAN is a city transit grid, and WAN is an international airline network.",
-        what: "Networks are classified by geographic span (PAN, LAN, WLAN, MAN, WAN), control model (Client-Server vs Peer-to-Peer), and layout (Star, Mesh, Ring, Bus, Spine-Leaf).",
-        why: "Choosing the right topology balances cost, cable length, fault tolerance, and bandwidth bottlenecks.",
-        how: "Modern LANs use Star (or Extended Star) topology centered on switches so one broken cable only affects one endpoint. Core/Data Center fabrics use Partial or Full Mesh (or Spine-Leaf) so link failures route around faults in milliseconds.",
-        realWorld: "Client-Server: Corporate Active Directory authenticates 5,000 laptops. Peer-to-Peer: Local file sharing or blockchain nodes where every peer acts as both client and server.",
-        commonMistakes: "Assuming wireless replaces wired infrastructure. Even 'wireless' offices rely on wired Ethernet backhaul cabling to every ceiling Access Point.",
+        title: "Network Scopes, Client-Server vs P2P & Topologies",
+        analogy: "PAN is your desk, LAN is your office building, MAN is a city subway system, and WAN is an international airline network.",
+        what: "Networks are categorized by physical span (PAN, LAN, WLAN, MAN, WAN), authority model (Client-Server vs Peer-to-Peer), and physical/logical layout (Star, Extended Star, Mesh, Ring, Spine-Leaf).",
+        why: "Topology directly dictates fault tolerance, cable cost, and East-West vs North-South bottlenecks. A Bus or single-link Ring breaks the whole segment if one cable snaps; Star and Mesh isolate faults.",
+        how: "In Client-Server, centralized servers run always-on listening daemons (HTTP 443, SQL 5432, AD/LDAP 389) while clients initiate requests. In Peer-to-Peer (BitTorrent, WebRTC, blockchain), every node acts as both client and server. Enterprise LANs use Extended Star (Access switches -> Distribution/Core), while Data Centers use Clos/Spine-Leaf bipartite meshes.",
+        realWorld: "Campus Extended Star: 10 floor switches connect via redundant dual 10G fiber uplinks to 2 Core switches. If Floor 3's switch loses power, Floors 1, 2, and 4 keep working untouched.",
+        commonMistakes: "Using Full Mesh everywhere without checking link math: 20 routers in Full Mesh require 20*19/2 = 190 physical links! Partial Mesh or Hub-and-Spoke/Spine-Leaf solves N-squared cabling explosion.",
+        techDeepDive: [
+          { label: "Wired vs Wireless Engineering", detail: "Wired Ethernet (Cat6a/Fiber) offers dedicated full-duplex bandwidth, PoE power delivery, immunity to EMI (fiber), and physical port security. Wireless (802.11) offers mobility and lower cabling cost, but shares a half-duplex RF medium subject to wall attenuation, noise, and eavesdropping." },
+          { label: "Legacy Bus & Ring vs Star & Mesh", detail: "Bus (coax with 50-ohm terminators) suffered CSMA/CD collisions and total outage on any cut. Ring (Token Ring/FDDI) passed a deterministic token; dual-ring survived single cuts. Star isolates each host to one switch port. Partial/Full Mesh and Spine-Leaf provide multi-path redundancy." }
+        ],
+        workedExample: {
+          title: "Calculating Topology Link Count (Full Mesh vs Star)",
+          steps: [
+            "Suppose you need to interconnect N = 8 core routers.",
+            "Star Topology (1 central hub): N - 1 = 7 links (cheap, but hub is a Single Point of Failure).",
+            "Full Mesh Topology: N * (N - 1) / 2 = 8 * 7 / 2 = 28 point-to-point links (maximum redundancy, high port/fiber cost).",
+            "Dual-Homed Spine-Leaf (2 Spines, 6 Leafs): 2 * 6 = 12 links (survives any single Spine or link loss with predictable 2-hop latency)."
+          ]
+        },
         table: {
-          headers: ["Type", "Typical Span", "Technology Examples", "Primary Use Case"],
+          headers: ["Scope", "Span", "Typical Media / Standards", "Typical Latency & Speed"],
           rows: [
-            ["PAN", "1–10 meters", "Bluetooth, NFC, Zigbee", "Headphones, smartwatch to phone"],
-            ["LAN / WLAN", "Room to Campus", "Ethernet (802.3), Wi-Fi (802.11)", "Home, office, school, hospital"],
-            ["MAN", "City-wide (5–50 km)", "Metro Ethernet, Dark Fiber", "Connecting municipal buildings"],
-            ["WAN", "Global", "MPLS, SD-WAN, Subsea Fiber, 5G", "Connecting HQ, branches & cloud"]
+            ["PAN", "1-10 m", "Bluetooth 5.x, USB, NFC, Zigbee", "<5 ms | 1-50 Mbps"],
+            ["LAN / WLAN", "Building / Campus", "Cat6/6a (802.3), Wi-Fi 6/6E (802.11ax)", "0.2-3 ms | 1G-100G wired"],
+            ["MAN", "Metro (5-50 km)", "Metro Ethernet, Dark Fiber Rings", "1-5 ms | 10G-400G"],
+            ["WAN", "Global", "MPLS, DIA, SD-WAN, Subsea DWDM", "15-180 ms | 100M-100G+"]
           ]
         }
       },
       {
-        title: "Core Network Devices at a Glance",
-        analogy: "A Switch is an apartment mailroom sorting letters by apartment unit (MAC), a Router is the post office routing between cities (IP), and a Firewall is building security checking IDs.",
-        what: "NICs connect hosts; Hubs repeat raw electrical bits (obsolete); Switches forward Layer 2 frames inside a LAN; Access Points bridge Wi-Fi to Ethernet; Routers connect different IP networks; Firewalls enforce security policy.",
-        why: "Each device specializes at a specific layer to keep forwarding fast and scalable.",
-        how: "ASIC hardware chips inside switches forward millions of frames per second at Layer 2, while routers perform Longest Prefix Match lookups across IP routing tables at Layer 3.",
-        realWorld: "A small home 'wireless router' actually bundles four devices in one plastic box: a Switch (LAN ports), an Access Point (Wi-Fi radios), a Router (NAT + default gateway), and a basic Stateful Firewall.",
-        commonMistakes: "Using a legacy Hub or unmanaged consumer switch in an enterprise rack — hubs create massive collision domains and broadcast storms."
+        title: "Core Network Devices & Hardware Forwarding Architecture",
+        analogy: "A Switch is an office mailroom sorting envelopes by internal cubicle number (MAC); a Router is a regional postal hub routing between ZIP codes (IP); a Firewall is security screening checking badges and contraband.",
+        what: "Every network relies on specialized devices operating at distinct layers: NICs (L1/L2), Repeaters/Hubs (L1 obsolete), Switches (L2 / L3 Multilayer), Wireless APs (L1/L2), Routers (L3), and Stateful Firewalls (L3-L7).",
+        why: "Separating Control Plane intelligence (CPU running OSPF/BGP/UI) from Data Plane ASICs (Application-Specific Integrated Circuits) lets a switch forward tens of billions of bits per second with microsecond latency.",
+        how: "A Switch ASIC looks up Destination MAC + VLAN in hardware CAM (Content Addressable Memory) in 1 clock cycle. A Router uses TCAM (Ternary CAM) to perform Longest Prefix Match across 100,000+ IP prefixes in nanoseconds. A Stateful Firewall maintains a fast-path session hash table in RAM so established flows bypass slow policy scans.",
+        realWorld: "A consumer home router combines 4 logical roles into one box: 4-port Ethernet Switch (LAN), Wi-Fi Access Point, NAT Router, and basic Stateful Firewall.",
+        commonMistakes: "Plugging a legacy Hub or unmanaged desktop switch into an enterprise drop port: unmanaged switches ignore VLANs/STP and can cause broadcast storms or MAC flapping.",
+        cliTitle: "Inspecting Device Hardware & Neighbor Discovery (Windows & Cisco IOS)",
+        cliExample: "PS C:\\> Get-NetAdapter | Select-Object Name, Status, MacAddress, LinkSpeed\nName       Status  MacAddress         LinkSpeed\n----       ------  ----------         ---------\nEthernet   Up      3C-22-FB-91-04-A2  1 Gbps\nWi-Fi      Up      A4-83-E7-22-19-01  866.7 Mbps\n\nSW1# show cdp neighbors\nDevice ID        Local Intrfce     Holdtme    Capability  Platform\nCORE-R1          Gig 1/0/24        145        R S I       ISR4451\nAP-FLOOR2        Gig 1/0/12        160        T B I       C9120AXI"
       }
     ],
     quiz: [
       {
         level: "Beginner",
-        question: "Which network type interconnects branch offices across different countries using leased ISP circuits?",
-        options: ["PAN", "LAN", "WAN", "WLAN"],
-        correct: 2,
-        explainCorrect: "A Wide Area Network (WAN) spans large geographic distances across cities, countries, or continents.",
-        explainWrong: "PAN covers ~10m, LAN covers a single site/building, and WLAN is a wireless LAN.",
-        lessonRef: "Network Scopes, Architectures & Topologies"
+        question: "Why does the Internet use packet switching instead of telephone-style circuit switching?",
+        options: [
+          "Packet switching requires zero headers",
+          "Packets dynamically share links via statistical multiplexing and can reroute around failed nodes",
+          "Circuit switching only works over Wi-Fi",
+          "Packet switching guarantees zero latency"
+        ],
+        correct: 1,
+        explainCorrect: "Packet switching lets bursty data flows share links efficiently and route dynamically around link cuts.",
+        explainWrong: "Packets require L2/L3 headers and still experience queuing/propagation latency.",
+        lessonRef: "Packet Switching, Evolution & Why Networks Exist"
       },
       {
         level: "Intermediate",
-        question: "Why did modern Ethernet offices replace Bus and Hub topologies with Star topology using Switches?",
-        options: [
-          "Star topology eliminates the need for IP addresses",
-          "A single broken drop cable only isolates one host, and switches isolate collision domains per port",
-          "Bus topology cannot carry TCP traffic",
-          "Switches broadcast every frame to every port for redundancy"
-        ],
-        correct: 1,
-        explainCorrect: "In a Star topology centered on a switch, each cable serves one endpoint and each port is a dedicated collision domain.",
-        explainWrong: "IP addresses are still required; switches learn MACs to avoid flooding every port.",
-        lessonRef: "Core Network Devices at a Glance"
+        question: "How many point-to-point links are required to connect 6 core routers in a Full Mesh topology?",
+        options: ["6", "12", "15", "30"],
+        correct: 2,
+        explainCorrect: "Using N*(N-1)/2: 6 * 5 / 2 = 15 links.",
+        explainWrong: "Check N*(N-1)/2 rather than 2*N or N*(N-1).",
+        lessonRef: "Network Scopes, Client-Server vs P2P & Topologies"
       },
       {
         level: "Advanced",
-        question: "In a Full Mesh topology of N core routers, how many point-to-point links are required (N*(N-1)/2) for N = 6?",
-        options: ["6", "12", "15", "30"],
-        correct: 2,
-        explainCorrect: "6 * (6 - 1) / 2 = 15 dedicated links, which explains why Full Mesh gets expensive at scale and Spine-Leaf is preferred in Data Centers.",
-        explainWrong: "Check the formula N*(N-1)/2: 6*5/2 = 15.",
-        lessonRef: "Network Scopes, Architectures & Topologies"
+        question: "What enables enterprise switches and core routers to forward packets at multi-Gbps line rate without saturating their management CPU?",
+        options: [
+          "Disabling MAC and IP lookups",
+          "Separating the Control Plane (CPU) from dedicated hardware ASIC/TCAM Data Plane forwarding tables",
+          "Using half-duplex hubs",
+          "Running DNS on every port"
+        ],
+        correct: 1,
+        explainCorrect: "Hardware ASICs and TCAM execute CAM/FIB lookups in nanoseconds per packet while the CPU handles control protocols like OSPF/BGP/SSH.",
+        explainWrong: "CPU-only forwarding (process switching) cannot sustain modern 10G/100G line rates.",
+        lessonRef: "Core Network Devices & Hardware Forwarding Architecture"
       }
     ]
   },
@@ -133,14 +158,14 @@ window.NetPortal.Modules.push(
     number: 2,
     title: "Networking Fundamentals",
     level: "Beginner",
-    duration: "40 min",
-    summary: "Master the essential building blocks: nodes, hosts, NICs, MAC vs IP addresses, ports, PDUs (frames/packets/segments/datagrams), bandwidth vs throughput, latency, jitter, duplex, and casting modes.",
+    duration: "50 min",
+    summary: "Build rock-solid technical fundamentals: nodes, hosts, NICs, 48-bit MAC structure, IP vs MAC vs Ports, PDUs (frame/packet/segment/datagram), Bandwidth-Delay Product, latency, jitter, duplex, and casting modes.",
     labId: "arp_dhcp",
     keyTerms: [
-      { term: "MAC Address", def: "48-bit (6-byte) physical hardware address burned into a NIC (e.g., 00:1A:2B:3C:4D:5E) for local LAN delivery." },
-      { term: "IP Address", def: "Logical hierarchical address (IPv4 32-bit / IPv6 128-bit) used to route packets across networks." },
-      { term: "Port Number", def: "16-bit identifier (0–65535) multiplexing traffic to a specific application process (e.g., 443 = HTTPS)." },
-      { term: "Bandwidth vs Throughput", def: "Bandwidth is theoretical link capacity (1 Gbps); Throughput is actual data successfully delivered." }
+      { term: "48-bit MAC Address", def: "6 bytes (12 hex digits): 24-bit OUI vendor prefix + 24-bit NIC ID, with I/G and U/L control bits." },
+      { term: "5-Tuple Socket", def: "(Protocol, Src IP, Src Port, Dst IP, Dst Port) uniquely identifying one active transport flow." },
+      { term: "BDP (Bandwidth-Delay)", def: "Bandwidth (bps) x RTT (s) = bits in flight needed to fully utilize a high-speed WAN pipe." },
+      { term: "Full vs Half Duplex", def: "Full Duplex transmits & receives simultaneously (0 collisions); Half Duplex shares one medium (CSMA/CD or CSMA/CA)." }
     ],
     diagramSvg: `
       <svg viewBox="0 0 820 200" class="sim-svg">
@@ -174,84 +199,103 @@ window.NetPortal.Modules.push(
     `,
     concepts: [
       {
-        title: "Nodes, Hosts, Clients, Servers & Network Interfaces",
-        analogy: "In a restaurant, every person or kitchen station is a Node; tables with an address are Hosts; customers ordering food are Clients; the kitchen fulfilling orders is the Server; the doorway you walk through is the NIC.",
-        what: "Any connected device (router, switch, printer, laptop) is a Node. Devices with an IP address sending/receiving user traffic are Hosts. A Network Interface Card (NIC) is the physical/virtual adapter bridging OS memory to the wire or radio.",
-        why: "Separating client roles from server roles lets one powerful machine serve thousands of users, while a single laptop can act as both client (browser) and server (local dev server) simultaneously.",
-        how: "Every NIC has a unique 48-bit MAC address (e.g., 3C:22:FB:91:04:A2) where the first 24 bits identify the manufacturer (OUI). A server can have multiple NICs bonded for redundancy or segmented across different subnets.",
-        realWorld: "Your laptop has at least two NICs: `wlan0` (Wi-Fi) and `eth0` (Ethernet), plus virtual loopback `lo` (127.0.0.1).",
-        commonMistakes: "Assuming one computer has only one IP and one MAC. Every active NIC has its own MAC and IP address!"
+        title: "Nodes, Hosts, NICs & 48-Bit MAC Address Mechanics",
+        analogy: "A building's power outlets and doors are Nodes; apartments with street numbers are Hosts; the Network Interface Card (NIC) is the physical mailbox slot bridging the OS to the cable.",
+        what: "A Node is any addressable or forwarding device on a network (switch, router, AP, printer, server). A Host is an endpoint with an IP stack running applications. Every Ethernet/Wi-Fi NIC carries a 48-bit (6-byte) MAC address burned into firmware (BIA - Burned-In Address).",
+        why: "Before a host even receives an IP address via DHCP, its NIC must be uniquely identifiable on the local wire so switches and DHCP servers can reply to it.",
+        how: "The 48-bit MAC (e.g., `3C:22:FB:91:04:A2`) splits into a 24-bit Organizationally Unique Identifier (OUI assigned by IEEE to Apple/Intel/Cisco) and a 24-bit vendor-assigned serial. Two special bits sit inside the very first byte: the **I/G bit** (LSB of byte 0: `0` = Unicast, `1` = Multicast/Broadcast) and the **U/L bit** (2nd LSB: `0` = Globally Unique Burned-In, `1` = Locally Administered / randomized MAC).",
+        realWorld: "Modern iOS/Android/Windows randomize Wi-Fi MACs per SSID for privacy by setting the U/L bit to `1` (making the 2nd hex digit `2, 6, A, or E`, such as `02:xx:xx...` or `DA:xx:xx...`).",
+        commonMistakes: "Assuming MAC addresses are always permanent or unspoofable. OS tools (`ip link set dev eth0 address ...`) can override a NIC's MAC in software, which is why enterprises enforce 802.1X instead of relying solely on MAC filtering.",
+        headerFields: [
+          { name: "Byte 0 (OUI + Bits)", size: "8 bits", detail: "Top 6 bits of OUI + U/L bit (0=Universal, 1=Locally Administered) + I/G bit (0=Unicast, 1=Multicast/Broadcast)." },
+          { name: "Bytes 1-2 (OUI)", size: "16 bits", detail: "Completes the 24-bit IEEE vendor identifier (e.g., 00:1A:2B or 3C:22:FB)." },
+          { name: "Bytes 3-5 (NIC ID)", size: "24 bits", detail: "16.7 million unique interface serial numbers per OUI." }
+        ]
       },
       {
-        title: "MAC vs IP vs Port + Frames, Packets, Segments, Datagrams",
-        analogy: "Sending an office memo: Port = the specific person/desk inside the building (443 = Web Dept), IP = the building street address (10.20.1.5), MAC = the courier handing the envelope to the next truck at each stop.",
-        what: "Protocols are agreed rules of communication. Different layers name data units differently: L4 TCP = Segment, L4 UDP = Datagram, L3 IP = Packet, L2 Ethernet = Frame.",
-        why: "MAC addresses are flat hardware IDs (cannot route globally), IP addresses are hierarchical (route globally), and Ports identify which app on the host gets the data.",
-        how: "When an app opens `https://10.20.1.5:443`, the OS binds an ephemeral source port (e.g., 52411) to destination port 443 -> forms a TCP Segment -> wraps in an IP Packet -> wraps in an Ethernet Frame.",
-        realWorld: "A browser with 10 tabs open to the same web server IP distinguishes each tab's stream by its unique source port number (e.g. 52411, 52412, 52413).",
-        commonMistakes: "Using 'packet' for everything when troubleshooting: if a switch drops a corrupted CRC, that's a Layer 2 Frame issue; if a router has no route, that's a Layer 3 Packet issue."
+        title: "MAC vs IP vs Ports & Protocol Data Units (PDUs)",
+        analogy: "Sending an office parcel: Port = internal desk/department (Suite 443 = Web), IP = building street address (never changes across cities), MAC = courier truck license plate (changes at every transfer hub).",
+        what: "Networking separates identity across three layers: Layer 2 MAC (local link delivery), Layer 3 IP (end-to-end global routing), and Layer 4 Port (16-bit process multiplexing, 0-65535). Each layer wraps data into its own PDU: Bits (L1), Frame (L2), Packet (L3), Segment (TCP L4) / Datagram (UDP L4).",
+        why: "A flat MAC-only Internet is impossible because routers cannot store 10 billion flat hardware IDs; hierarchical IP prefixes aggregate millions of hosts, while ports let one IP serve thousands of simultaneous apps.",
+        how: "The OS kernel tracks active connections by a **5-Tuple**: `(Transport Protocol, Src IP, Src Port, Dst IP, Dst Port)`. When you open 5 browser tabs to `https://93.184.216.34:443`, each tab gets a distinct ephemeral Source Port (e.g. `54101`-`54105`) so returning packets route to the exact right tab.",
+        realWorld: "Check all active sockets and their owning Windows processes with `netstat -ano` (CMD) or `Get-NetTCPConnection` (PowerShell).",
+        commonMistakes: "Using 'packet' loosely when diagnosing a Layer 2 CRC error. CRC/FCS drops happen to Layer 2 Frames on a switch port before the Layer 3 IP Packet is ever inspected."
       },
       {
-        title: "Performance Metrics: Bandwidth, Throughput, Latency, Jitter & Duplex",
-        analogy: "Bandwidth = width of a 4-lane highway; Throughput = cars actually arriving per minute (reduced by traffic jams/tolls); Latency = time one car takes to drive A->B; Jitter = inconsistency in arrival spacing.",
-        what: "Bandwidth is maximum bit rate (bps). Throughput is actual goodput after protocol overhead and loss. Latency (RTT) is round-trip delay in milliseconds. Jitter is latency variation. Packet loss is % of dropped packets.",
-        why: "Voice/video calls break at >30ms jitter even on a 1 Gbps fiber line; file downloads suffer from packet loss because TCP shrinks its window.",
-        how: "Full Duplex allows simultaneous send & receive on separate wire pairs (or frequencies), effectively doubling bidirectional capacity with zero collisions. Half Duplex (like Wi-Fi RF or legacy hubs) allows only one transmitter at a time.",
-        realWorld: "VoIP engineering target: Latency < 150ms one-way, Jitter < 30ms, Packet Loss < 1%. A duplex mismatch (one side Full, one side Half) causes massive late collisions and sluggish ~2 Mbps throughput on a 1G link!",
-        commonMistakes: "Thinking 'more bandwidth fixes lag'. Gaming lag or VoIP choppiness is usually caused by latency/jitter/bufferbloat, not lack of Mbps.",
+        title: "Performance Physics: Bandwidth, Throughput, Latency, Jitter & Duplex",
+        analogy: "Bandwidth is the width of a 4-lane highway; Throughput is actual cars delivered per minute; Latency is trip time; Jitter is erratic spacing between arrivals.",
+        what: "Bandwidth is raw physical bit rate (bps). Throughput (and application Goodput) is actual payload delivered per second after L2-L4 headers, retransmissions, and window limits. Latency (one-way or RTT) is total delay; Jitter is inter-packet delay variation; Packet Loss is % of dropped frames/packets.",
+        why: "High bandwidth does not cure high latency or jitter: a 1 Gbps geostationary satellite link (600 ms RTT) still feels sluggish for SSH or gaming, and 40 ms jitter breaks VoIP audio.",
+        how: "Total one-way delay = `Serialization (Size / Bandwidth) + Propagation (Distance / SignalSpeed) + Queuing + Processing`. In silica fiber, light travels at `~204,000 km/s` (`~4.9 us/km`). Full Duplex uses separate TX/RX channels for simultaneous bidirectional flow (0 collisions), whereas Half Duplex (legacy hubs, Wi-Fi RF) allows only one transmitter at a time.",
+        realWorld: "VoIP SLA targets: One-way latency < 150 ms, Jitter < 30 ms, Loss < 1%. A duplex mismatch (one side Full, one side Half) triggers late collisions and collapses a 1G/100M link to ~1-3 Mbps.",
+        commonMistakes: "Ignoring the Bandwidth-Delay Product (BDP). Even with 0% loss, a 64 KB TCP window over a 100 ms link caps throughput at ~5.24 Mbps regardless of whether the link is 100M or 10G!",
+        workedExample: {
+          title: "Calculating Serialization Delay & Bandwidth-Delay Product (BDP)",
+          steps: [
+            "1. Serialization delay for a 1500-byte (12,000-bit) packet on a 10 Mbps link: 12,000 bits / 10,000,000 bps = 1.2 ms.",
+            "2. On a 10 Gbps link: 12,000 bits / 10,000,000,000 bps = 0.0012 ms (1.2 microseconds).",
+            "3. BDP for a 1 Gbps WAN link with 80 ms (0.08 s) RTT: 1,000,000,000 bps x 0.08 s = 80,000,000 bits = 10 MB!",
+            "4. Meaning: Sender must keep 10 MB of unacknowledged data in flight (via TCP Window Scaling) to saturate that 1 Gbps pipe."
+          ]
+        },
         table: {
-          headers: ["Metric", "Unit", "Healthy Target (Enterprise)", "Common Cause of Degradation"],
+          headers: ["Metric", "Unit", "Healthy Enterprise Target", "Root Cause When Degraded"],
           rows: [
-            ["Bandwidth", "Mbps / Gbps", "1G Access / 10G–100G Core", "Wrong SFP optic or cable category"],
-            ["Throughput", "Mbps / Gbps", "85–95% of line rate (TCP)", "Packet loss, small TCP window, duplex mismatch"],
-            ["Latency (RTT)", "ms", "<5ms LAN, <50ms regional WAN", "Long fiber distance, queuing/bufferbloat"],
-            ["Jitter", "ms", "<15ms for VoIP/Video", "Congested WAN queue without QoS"],
-            ["Packet Loss", "%", "0% (LAN), <0.1% (WAN)", "Damaged cable/fiber, CRC errors, full buffers"]
+            ["Bandwidth", "Mbps / Gbps", "1G Access / 10G-100G Core", "Wrong SFP optic or Cat5e cable"],
+            ["Throughput", "Mbps / Gbps", "88-94% of line rate (TCP)", "Loss, small RWND, duplex mismatch"],
+            ["Latency (RTT)", "ms", "<5ms LAN, <50ms regional WAN", "Distance, bufferbloat queuing"],
+            ["Jitter", "ms", "<15ms VoIP / Video", "Congested WAN without QoS"],
+            ["Packet Loss", "%", "0% LAN, <0.1% WAN", "Bad fiber/patch, FCS CRC errors"]
           ]
         }
       },
       {
-        title: "Unicast, Multicast & Broadcast Communication",
-        analogy: "Unicast is a private phone call; Multicast is a subscribed podcast livestream; Broadcast is a fire alarm loudspeaker in one building.",
-        what: "Unicast = 1-to-1. Multicast = 1-to-interested-group (224.0.0.0/4 in IPv4). Broadcast = 1-to-all hosts in a local broadcast domain (255.255.255.255 / FF:FF:FF:FF:FF:FF).",
-        why: "ARP and DHCP need Broadcast to reach unknown peers on a LAN; IPTV/OSPF use Multicast so uninterested hosts drop traffic cleanly; web browsing uses Unicast.",
-        how: "Routers block Layer 2/Layer 3 broadcasts by default so one noisy office cannot flood the global Internet. IPv6 eliminates Broadcast entirely, replacing it with targeted Multicast!",
-        realWorld: "OSPF routers talk to `224.0.0.5` (AllSPFRouters multicast) so switches/NICs not running OSPF don't waste CPU processing routing hellos.",
-        commonMistakes: "Allowing flat /16 LANs with thousands of hosts: excessive ARP/mDNS broadcasts consume CPU and airtime across every device."
+        title: "Unicast, Multicast & Broadcast Mechanics",
+        analogy: "Unicast is a 1-on-1 phone call; Multicast is a radio station tuned only by subscribers; Broadcast is a fire-alarm loudspeaker heard by everyone in the building.",
+        what: "Unicast delivers 1-to-1. Multicast delivers 1-to-a-subscribed-group (`224.0.0.0/4` in IPv4, `ff00::/8` in IPv6). Broadcast delivers 1-to-all hosts inside a single L2/L3 subnet (`255.255.255.255` / `FF:FF:FF:FF:FF:FF`).",
+        why: "ARP and DHCP need Broadcast because the client does not yet know the target's unicast address; video streaming and routing protocols (OSPF `224.0.0.5`) use Multicast so uninterested hosts drop traffic at the NIC.",
+        how: "Ethernet maps IPv4 Multicast (`224.0.0.0/4`) to MAC `01:00:5E:xx:xx:xx` (inserting low 23 bits of the IP). Managed switches run **IGMP Snooping** so multicast streams only forward to ports that sent an IGMP Join, instead of flooding the whole VLAN. Routers block L2/L3 broadcasts at subnet boundaries.",
+        realWorld: "IPv6 completely abolishes Broadcast! Every function ARP/DHCPv4 broadcasts did is replaced in IPv6 by targeted Multicast (e.g., Solicited-Node Multicast `ff02::1:ffxx:xxxx`) so sleeping devices aren't woken up by unrelated LAN chatter.",
+        commonMistakes: "Allowing flat `/16` or `/18` subnets with 5,000+ hosts: constant ARP, mDNS, and NetBIOS broadcasts burn mobile battery and Wi-Fi airtime.",
+        techDeepDive: [
+          { label: "Anycast (1-to-Nearest)", detail: "Assigns the exact same IP prefix (e.g. 1.1.1.1 or 8.8.8.8) to dozens of global sites; BGP routes each user to the topologically closest server." },
+          { label: "Legacy CSMA/CD vs Full Duplex", detail: "On half-duplex coax/hubs, CSMA/CD listened for carrier, detected voltage collisions, sent a 32-bit Jam Signal, and ran Binary Exponential Backoff. Modern switched Full-Duplex Ethernet disables CSMA/CD completely." },
+          { label: "Throughput vs Application Goodput", detail: "On a 1 Gbps link, 14B Eth + 4B FCS + 12B Inter-Frame Gap + 8B Preamble + 20B IP + 20B TCP leaves ~941 Mbps maximum TCP Goodput (94.1% efficiency)." }
+        ]
       }
     ],
     quiz: [
       {
         level: "Beginner",
-        question: "Which address is permanently burned into a Network Interface Card (NIC) and used by Ethernet switches inside a LAN?",
-        options: ["IPv4 Address", "Port Number", "MAC Address", "Autonomous System Number"],
-        correct: 2,
-        explainCorrect: "A 48-bit MAC address is the hardware Layer 2 identifier switches learn into their MAC table.",
-        explainWrong: "IP addresses operate at Layer 3; Port numbers operate at Layer 4.",
-        lessonRef: "MAC vs IP vs Port + Frames, Packets, Segments, Datagrams"
+        question: "Which 48-bit MAC address bit indicates whether a frame is Unicast (0) or Multicast/Broadcast (1)?",
+        options: ["The last bit of Byte 5", "The I/G (Individual/Group) bit - LSB of Byte 0", "The EtherType field", "The FCS trailer"],
+        correct: 1,
+        explainCorrect: "The least-significant bit of the first byte (Byte 0) is the I/G bit: 0 for Unicast, 1 for Multicast/Broadcast.",
+        explainWrong: "Byte 5 is part of the vendor NIC serial; EtherType is a separate 16-bit field.",
+        lessonRef: "Nodes, Hosts, NICs & 48-Bit MAC Address Mechanics"
       },
       {
         level: "Intermediate",
-        question: "A user on a 1 Gbps fiber connection complains that Zoom audio sounds robotic and choppy, though speed tests show 850 Mbps. Which metric is the prime suspect?",
-        options: ["Insufficient Bandwidth", "High Jitter / Packet Loss", "Half-duplex fiber mismatch", "MAC address exhaustion"],
+        question: "Calculate the Bandwidth-Delay Product (how much data must be in flight) to saturate a 100 Mbps WAN link with 40 ms (0.04 s) RTT.",
+        options: ["40 KB", "500 KB", "4 MB", "10 MB"],
         correct: 1,
-        explainCorrect: "Real-time audio/video requires low, steady latency; high jitter (variation in packet arrival times) and packet loss cause robotic audio even with high bandwidth.",
-        explainWrong: "850 Mbps proves bandwidth is ample; single-mode fiber doesn't typically run half-duplex.",
-        lessonRef: "Performance Metrics: Bandwidth, Throughput, Latency, Jitter & Duplex"
+        explainCorrect: "100,000,000 bps x 0.04 s = 4,000,000 bits / 8 = 500,000 bytes (500 KB).",
+        explainWrong: "Remember to divide bits by 8 to convert to bytes.",
+        lessonRef: "Performance Physics: Bandwidth, Throughput, Latency, Jitter & Duplex"
       },
       {
         level: "Advanced",
-        question: "Why do routers drop Layer 2 broadcast frames (FF:FF:FF:FF:FF:FF) instead of forwarding them onto other subnets?",
+        question: "How do managed Layer 2 switches prevent IPv4 Multicast video streams from flooding every access port in a VLAN?",
         options: [
-          "Routers cannot understand Ethernet headers",
-          "To contain broadcast domains and prevent broadcast storms from flooding the entire internetwork",
-          "Because broadcasts only work over UDP port 80",
-          "Because IPv4 lacks a broadcast address"
+          "By converting multicast to broadcast",
+          "By running IGMP Snooping to forward multicast frames only to ports with active IGMP group members",
+          "By dropping all UDP traffic",
+          "By disabling MAC learning"
         ],
         correct: 1,
-        explainCorrect: "Each router interface defines a broadcast domain boundary; isolating broadcasts keeps local ARP/DHCP chatter from scaling into global meltdowns.",
-        explainWrong: "Routers understand Ethernet on LAN ports; IPv4 does have broadcast addresses (255.255.255.255 and subnet directed broadcast).",
-        lessonRef: "Unicast, Multicast & Broadcast Communication"
+        explainCorrect: "IGMP Snooping inspects host IGMP Membership Reports and prunes multicast forwarding strictly to interested ports.",
+        explainWrong: "Without IGMP Snooping, switches flood unknown multicast just like broadcast.",
+        lessonRef: "Unicast, Multicast & Broadcast Mechanics"
       }
     ]
   },
@@ -262,55 +306,103 @@ window.NetPortal.Modules.push(
     number: 3,
     title: "OSI Model & TCP/IP Model",
     level: "Beginner",
-    duration: "45 min",
-    summary: "Deeply master all 7 OSI layers, their PDUs, headers, devices, encapsulation/decapsulation, troubleshooting workflows, and exact mapping to the 4-layer TCP/IP (DoD) suite.",
+    duration: "55 min",
+    summary: "Master every layer of the OSI 7-layer model and its exact mapping to TCP/IP (RFC 1122): layer responsibilities, clickable IPv4/TCP/Ethernet headers, encapsulation/decapsulation, and byte-level MTU math.",
     labId: "osi_explorer",
     keyTerms: [
-      { term: "Encapsulation", def: "Adding protocol headers (and L2 trailer) at each layer as data moves down the sender stack." },
-      { term: "Decapsulation", def: "Stripping and validating headers layer-by-layer as data moves up the receiver stack." },
-      { term: "PDU (Protocol Data Unit)", def: "Layer-specific data unit: Bits (L1), Frame (L2), Packet (L3), Segment/Datagram (L4), Data (L5-L7)." },
-      { term: "TCP/IP Model", def: "4-layer practical Internet stack (Network Access, Internet, Transport, Application) mapped onto OSI." }
+      { term: "Encapsulation", def: "Each layer prepending its own header (and L2 appending FCS) as data moves down the sender stack." },
+      { term: "Protocol Multiplexing", def: "EtherType (L2->L3), IP Protocol (L3->L4), and Port Number (L4->L7) route payloads to the right parser." },
+      { term: "PDU Names", def: "L1 Bits, L2 Frame, L3 Packet, L4 Segment (TCP) / Datagram (UDP), L5-L7 Data." },
+      { term: "MTU vs MSS", def: "MTU (1500B) = max L3 IP packet; MSS (1460B) = max TCP payload (MTU minus 20B IP and 20B TCP headers)." }
     ],
     diagramSvg: `
       <svg viewBox="0 0 820 230" class="sim-svg">
         <text x="195" y="24" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="800">OSI 7-Layer Reference Model</text>
         <text x="615" y="24" text-anchor="middle" fill="#c084fc" font-size="13" font-weight="800">TCP/IP 4-Layer Practical Model</text>
-        <!-- OSI Boxes -->
-        <rect x="40" y="36" width="310" height="24" rx="4" fill="rgba(236,72,153,0.22)" stroke="#ec4899"/><text x="195" y="52" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="700">L7 Application (HTTP, DNS, SSH) — Data</text>
-        <rect x="40" y="63" width="310" height="24" rx="4" fill="rgba(217,70,239,0.2)" stroke="#d946ef"/><text x="195" y="79" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="700">L6 Presentation (TLS, JSON, UTF-8) — Data</text>
-        <rect x="40" y="90" width="310" height="24" rx="4" fill="rgba(168,85,247,0.2)" stroke="#a855f7"/><text x="195" y="106" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="700">L5 Session (SMB, RPC, Dialogs) — Data</text>
-        <rect x="40" y="117" width="310" height="24" rx="4" fill="rgba(6,182,212,0.22)" stroke="#06b6d4"/><text x="195" y="133" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="700">L4 Transport (TCP, UDP, Ports) — Segment</text>
-        <rect x="40" y="144" width="310" height="24" rx="4" fill="rgba(59,130,246,0.22)" stroke="#3b82f6"/><text x="195" y="160" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="700">L3 Network (IPv4/IPv6, ICMP, OSPF) — Packet</text>
-        <rect x="40" y="171" width="310" height="24" rx="4" fill="rgba(245,158,11,0.22)" stroke="#f59e0b"/><text x="195" y="187" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="700">L2 Data Link (Ethernet, MAC, 802.1Q) — Frame</text>
-        <rect x="40" y="198" width="310" height="24" rx="4" fill="rgba(16,185,129,0.22)" stroke="#10b981"/><text x="195" y="214" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="700">L1 Physical (Cat6a, Fiber, Wi-Fi RF) — Bits</text>
+        <rect x="40" y="36" width="310" height="24" rx="4" fill="rgba(236,72,153,0.22)" stroke="#ec4899"/><text x="195" y="52" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="700">L7 Application (HTTP, DNS, SSH) - Data</text>
+        <rect x="40" y="63" width="310" height="24" rx="4" fill="rgba(217,70,239,0.2)" stroke="#d946ef"/><text x="195" y="79" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="700">L6 Presentation (TLS, JSON, UTF-8) - Data</text>
+        <rect x="40" y="90" width="310" height="24" rx="4" fill="rgba(168,85,247,0.2)" stroke="#a855f7"/><text x="195" y="106" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="700">L5 Session (SMB, RPC, Dialogs) - Data</text>
+        <rect x="40" y="117" width="310" height="24" rx="4" fill="rgba(6,182,212,0.22)" stroke="#06b6d4"/><text x="195" y="133" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="700">L4 Transport (TCP, UDP, Ports) - Segment</text>
+        <rect x="40" y="144" width="310" height="24" rx="4" fill="rgba(59,130,246,0.22)" stroke="#3b82f6"/><text x="195" y="160" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="700">L3 Network (IPv4/IPv6, ICMP, OSPF) - Packet</text>
+        <rect x="40" y="171" width="310" height="24" rx="4" fill="rgba(245,158,11,0.22)" stroke="#f59e0b"/><text x="195" y="187" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="700">L2 Data Link (Ethernet, MAC, 802.1Q) - Frame</text>
+        <rect x="40" y="198" width="310" height="24" rx="4" fill="rgba(16,185,129,0.22)" stroke="#10b981"/><text x="195" y="214" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="700">L1 Physical (Cat6a, Fiber, Wi-Fi RF) - Bits</text>
 
-        <!-- TCP/IP Mapped Boxes -->
-        <rect x="450" y="36" width="330" height="78" rx="6" fill="rgba(217,70,239,0.16)" stroke="#c084fc"/><text x="615" y="79" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="800">Application Layer (Maps to OSI L5–L7)</text>
+        <rect x="450" y="36" width="330" height="78" rx="6" fill="rgba(217,70,239,0.16)" stroke="#c084fc"/><text x="615" y="79" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="800">Application Layer (Maps to OSI L5-L7)</text>
         <rect x="450" y="117" width="330" height="24" rx="4" fill="rgba(6,182,212,0.22)" stroke="#06b6d4"/><text x="615" y="133" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">Transport Layer (Maps to OSI L4)</text>
         <rect x="450" y="144" width="330" height="24" rx="4" fill="rgba(59,130,246,0.22)" stroke="#3b82f6"/><text x="615" y="160" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">Internet Layer (Maps to OSI L3)</text>
-        <rect x="450" y="171" width="330" height="51" rx="6" fill="rgba(16,185,129,0.16)" stroke="#10b981"/><text x="615" y="201" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="800">Network Access / Link Layer (OSI L1–L2)</text>
+        <rect x="450" y="171" width="330" height="51" rx="6" fill="rgba(16,185,129,0.16)" stroke="#10b981"/><text x="615" y="201" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="800">Network Access / Link Layer (OSI L1-L2)</text>
 
         <path d="M355 75h90M355 129h90M355 156h90M355 196h90" stroke="#94a3b8" stroke-dasharray="4 3"/>
       </svg>
     `,
     concepts: [
       {
-        title: "Why Layered Models Exist (Modularity & Interoperability)",
-        analogy: "Think of shipping a fragile mug: You put it in a box (L4), print an address label (L3), put it in a mail truck (L2), which drives on asphalt roads (L1). Changing from a truck to an airplane doesn't require changing the mug or street address.",
-        what: "The OSI (Open Systems Interconnection) 7-layer model is a conceptual framework standardizing how networking protocols interact cleanly through defined interfaces.",
-        why: "Without layering, every application (Chrome, Outlook, Zoom) would need custom drivers for every Ethernet card, Wi-Fi chip, and fiber transceiver on Earth.",
-        how: "Each layer communicates logically with its peer layer on the remote machine (e.g. L4 TCP talks to remote L4 TCP) by passing PDUs vertically down/up to adjacent layers on its own host.",
-        realWorld: "When an engineer says 'It's a Layer 2 issue', everyone immediately knows to check switches, VLANs, MAC tables, and ARP rather than rewriting application code.",
-        commonMistakes: "Treating OSI literally as 7 separate software daemons running in modern OS kernels. Real operating systems implement the 4-layer TCP/IP stack (RFC 1122), where L5–L7 live together in application/library space (e.g., browser + OpenSSL)."
+        title: "Why Layered Models Exist & OSI vs TCP/IP Mapping",
+        analogy: "Shipping a fragile mug: put it in a padded box (L4), attach a city shipping label (L3), load it onto a local delivery van (L2), driving on asphalt (L1). Swapping vans for cargo planes never requires repacking the mug.",
+        what: "The OSI (Open Systems Interconnection) 7-layer model defines clean boundaries between physical signaling, local framing, global routing, process transport, sessions, encoding/encryption, and user applications. Real operating systems implement the 4-layer TCP/IP (DoD / RFC 1122) suite.",
+        why: "Abstraction allows browsers to work identically over Cat6 Ethernet, 802.11ax Wi-Fi, or 5G cellular without changing HTTP, and lets engineers isolate faults ('L2 VLAN issue' vs 'L3 routing issue' vs 'L7 DNS failure').",
+        how: "Each layer communicates logically with its peer layer on the remote machine by encapsulating data downward via Service Access Points (SAPs). On the receiver, demultiplexing fields (`EtherType`, `IP Protocol`, `Port`) tell each layer which upper protocol receives the payload.",
+        realWorld: "In the Windows network stack: L1/L2 live in the NIC hardware + NDIS driver; L3/L4 live in the `tcpip.sys` kernel driver; L5/L6/L7 live in user-space libraries (Schannel TLS + Browser/App).",
+        commonMistakes: "Treating OSI L5/L6/L7 as 3 separate packets or headers on the wire. In TCP/IP, HTTP + TLS + Session cookies all sit inside the L4 TCP payload.",
+        table: {
+          headers: ["Layer", "PDU", "Core Function & Internal Action", "Protocols & Devices", "Troubleshooting Focus"],
+          rows: [
+            ["7. Application", "Data", "Network APIs for user apps; parses URLs, headers, queries", "HTTP, DNS, DHCP, SSH, SMTP | L7 FW, Proxy", "App 4xx/5xx, DNS lookup failure"],
+            ["6. Presentation", "Data", "Syntax translation, UTF-8, Gzip compression, TLS encryption", "TLS/SSL, JSON, JPEG, ASN.1 | TLS Offload LB", "Expired/untrusted cert, cipher mismatch"],
+            ["5. Session", "Data", "Opens, checkpoints, and tears down logical app dialogues", "SMB, RPC, SIP, NetBIOS | Session Gateways", "Session timeout, stale auth token"],
+            ["4. Transport", "Segment / Datagram", "Port multiplexing (0-65535), reliability, flow/congestion ctrl", "TCP, UDP, QUIC | Stateful FW, LB", "Blocked port, TCP RST, small window"],
+            ["3. Network", "Packet", "Logical IP addressing, LPM routing, TTL decrement", "IPv4, IPv6, ICMP, OSPF, BGP | Routers, L3 SW", "Wrong mask/GW, missing route, TTL=0"],
+            ["2. Data Link", "Frame", "Local MAC framing, 802.1Q VLANs, FCS CRC-32 error check", "Ethernet 802.3, Wi-Fi 802.11, ARP | Switches, APs", "Duplex mismatch, wrong VLAN, CRC drops"],
+            ["1. Physical", "Bits", "Encodes 1s/0s into electrical voltage, laser light, or RF", "Cat6a, SMF/MMF Fiber, SFP | Cables, Repeaters", "No link light, dirty optic, weak RSSI"]
+          ]
+        }
       },
       {
-        title: "Encapsulation & Decapsulation Step by Step",
-        analogy: "Russian nesting dolls or putting a letter (L7) inside a registered envelope (L4), inside a city shipping box (L3), inside a local delivery van (L2).",
-        what: "As data travels down the sender's stack, each layer prepends its own header (and L2 appends an FCS trailer). As it reaches the receiver, each layer reads and strips its matching header.",
-        why: "Intermediate switches only inspect L2 headers; routers only inspect L3 headers; only the final destination inspects L4–L7. That separation keeps core networks blazing fast.",
-        how: "Sender: App Data -> TCP adds Ports/Seq (Segment) -> IP adds Src/Dst IP (Packet) -> Ethernet adds Src/Dst MAC + FCS (Frame) -> NIC transmits Bits. Receiver reverses the exact order.",
-        realWorld: "Inspecting any Wireshark capture shows these exact nested layers from bottom to top: Frame -> Ethernet II -> IPv4 -> TCP -> TLS -> HTTP.",
-        commonMistakes: "Forgetting that intermediate routers rewrite Layer 2 Ethernet headers at EVERY hop while keeping the Layer 3 IP header (except TTL and checksum) intact end-to-end."
+        title: "Lower Layers (L1 Physical, L2 Data Link, L3 Network)",
+        analogy: "L1 is the copper wire or glass fiber itself; L2 is the local courier handing the frame to the next switch/router; L3 is the global GPS address that stays constant across the entire journey.",
+        what: "L1 transmits raw bits using line codes (1000BASE-T uses PAM-5 encoding; fiber uses NRZ/PAM-4 light pulses). L2 (Ethernet/Wi-Fi) frames bits with Src/Dst MAC and a 32-bit CRC Frame Check Sequence (FCS). L3 (IPv4/IPv6) adds logical addresses, TTL hop limits, and routing.",
+        why: "L1 cannot detect corrupted frames or target a device on a shared medium; L2 cannot scale across millions of global networks; L3 provides global reachability and loop protection (TTL).",
+        how: "Click any IPv4 header field below to inspect its exact bit width and behavior. Every Layer 3 router strips L2, decrements TTL by 1 (dropping with ICMP Time Exceeded if TTL hits 0), recalculates the IPv4 Header Checksum, and builds a fresh L2 frame for the next hop.",
+        realWorld: "When a switch interface counter shows `CRC errors` or `Input errors`, that is L1/L2 physical cable/optic damage caught by L2 FCS.",
+        commonMistakes: "Thinking routers forward Ethernet frames unchanged. Routers ALWAYS rewrite L2 Src/Dst MACs on every hop while preserving L3 Src/Dst IP (unless NAT is active).",
+        headerFields: [
+          { name: "Ver + IHL", size: "4b + 4b", detail: "Version=4 (IPv4). Internet Header Length counts 32-bit words (min=5 -> 20 bytes; up to 60 bytes with IP options)." },
+          { name: "DSCP + ECN", size: "6b + 2b", detail: "QoS priority marking (e.g., DSCP EF 46 for VoIP) and Explicit Congestion Notification." },
+          { name: "Total Length", size: "16 bits", detail: "Total IP packet length (header + payload) in bytes, max 65,535 bytes." },
+          { name: "ID + Flags + Frag", size: "32 bits", detail: "Fragmentation control: DF (Don't Fragment) bit=1 triggers ICMP Frag Needed if packet exceeds MTU." },
+          { name: "TTL + Protocol", size: "8b + 8b", detail: "Time To Live (hop limit, decremented by 1 per router) + Upper-layer Protocol (6=TCP, 17=UDP, 1=ICMP, 89=OSPF)." },
+          { name: "Header Checksum", size: "16 bits", detail: "Error check over the IPv4 header only; recalculated at every router hop because TTL changes." },
+          { name: "Src & Dst IP", size: "32b + 32b", detail: "End-to-end 32-bit IPv4 addresses preserved across routers (unless translated by NAT)." }
+        ]
+      },
+      {
+        title: "Upper Layers (L4 Transport, L5 Session, L6 Presentation, L7 Application)",
+        analogy: "L4 is numbered suite doors (port 443); L5 tracks whether your conversation is still logged in; L6 translates languages and locks the envelope (TLS); L7 is the actual document you read.",
+        what: "L4 (TCP/UDP/QUIC) provides process-to-process multiplexing via 16-bit ports, reliability, and flow/congestion control. L5 manages logical dialogues/checkpoints (SMB, RPC, SIP). L6 handles character encoding (UTF-8), compression (Gzip/Brotli), and cryptography (TLS). L7 exposes APIs to user software (HTTP, DNS, SMTP, SSH).",
+        why: "Keeping encryption (TLS) and formatting (JSON/Protobuf) separate from TCP/IP lets developers upgrade from TLS 1.2 to TLS 1.3 or HTTP/1.1 to HTTP/2 without changing OS kernel routing.",
+        how: "On TLS/HTTPS, L6 Presentation actually wraps L7 HTTP inside encrypted TLS records atop L4 TCP. Meanwhile, QUIC (HTTP/3) merges L4 transport reliability and L6 TLS 1.3 inside UDP port 443.",
+        realWorld: "A `502` or `404` error is L7 HTTP; a `TLS handshake failure` is L6; a `Connection Refused (RST)` is L4 TCP; `No route to host` is L3 IP.",
+        commonMistakes: "Assuming firewalls only inspect L3/L4. Modern Next-Gen Firewalls inspect L6/L7 (SNI hostname in TLS ClientHello, HTTP URLs, DNS queries)."
+      },
+      {
+        title: "Encapsulation, Decapsulation & Byte-Level MTU Math",
+        analogy: "Russian nesting dolls: each downward layer wraps the inner doll in a protective shell with its own shipping label.",
+        what: "Encapsulation adds headers down the sender stack; decapsulation validates and strips them up the receiver stack.",
+        why: "Exact byte accounting is essential for VPNs, VXLAN overlays, and avoiding silent fragmentation blackholes.",
+        how: "Standard Ethernet payload MTU is 1500 bytes. Subtracting 20B IPv4 + 20B TCP leaves 1460 bytes for TCP MSS. Adding 14B Ethernet II header + 4B FCS produces a 1518-byte wire frame (1522 bytes with a 4B 802.1Q VLAN tag).",
+        realWorld: "If you add a 56-byte IPsec ESP header or 50-byte VXLAN header on top of a 1500-byte packet, the outer packet becomes 1550+ bytes and gets dropped unless you lower inner MSS or enable Jumbo Frames!",
+        commonMistakes: "Forgetting the 14B Ethernet header + 4B FCS when comparing interface `MTU 1500` (L3 payload) vs `L2 Max Frame 1518`.",
+        workedExample: {
+          title: "Byte-by-Byte Encapsulation of a 1,460-Byte HTTPS Payload",
+          steps: [
+            "L7-L5 (App + TLS): 1,460 bytes encrypted HTTP/2 payload (fits 1 TCP MSS).",
+            "L4 (TCP Header): +20 bytes (SrcPort, DstPort=443, Seq, Ack, Flags, Window) -> 1,480-byte TCP Segment.",
+            "L3 (IPv4 Header): +20 bytes (SrcIP, DstIP, TTL=64, Proto=6) -> 1,500-byte IP Packet (matches standard 1500B MTU).",
+            "L2 (Ethernet II + FCS): +14 bytes header (DstMAC, SrcMAC, EtherType=0x0800) + 4 bytes FCS -> 1,518-byte Frame on wire."
+          ]
+        },
+        cliTitle: "Wireshark / tcpdump Layer-by-Layer Decode",
+        cliExample: "$ tcpdump -nn -e -c 1 port 443\nFrame 1 (74 bytes on wire):\n  L2 Eth: 3c:22:fb:91:04:a2 > 00:1c:7f:11:22:33, ethertype IPv4 (0x0800)\n  L3 IP : 192.168.10.50 -> 93.184.216.34 (ttl 64, proto TCP (6), len 60)\n  L4 TCP: 51842 -> 443, Flags [S], seq 1000, win 65535, options [mss 1460]"
       }
     ],
     quiz: [
@@ -321,25 +413,35 @@ window.NetPortal.Modules.push(
         correct: 2,
         explainCorrect: "Layer 3 (Network) encapsulates Transport segments into IP Packets.",
         explainWrong: "Frame is Layer 2, Segment is Layer 4 (TCP), Bits is Layer 1.",
-        lessonRef: "Encapsulation & Decapsulation Step by Step"
+        lessonRef: "Why Layered Models Exist & OSI vs TCP/IP Mapping"
       },
       {
         level: "Intermediate",
-        question: "Which layer is responsible for encrypting data with TLS/SSL and formatting JSON/UTF-8 character sets in the OSI model?",
-        options: ["Layer 3 (Network)", "Layer 4 (Transport)", "Layer 6 (Presentation)", "Layer 2 (Data Link)"],
-        correct: 2,
-        explainCorrect: "Layer 6 (Presentation) handles syntax, encoding (UTF-8), compression, and encryption (TLS).",
-        explainWrong: "In TCP/IP this falls under Application, but in the 7-layer OSI model it is specifically Layer 6.",
-        lessonRef: "Why Layered Models Exist (Modularity & Interoperability)"
+        question: "On a standard 1500-byte Ethernet IPv4 MTU, why is the default TCP Maximum Segment Size (MSS) 1460 bytes?",
+        options: [
+          "TCP reserves 40 bytes for DNS",
+          "1500B IP MTU minus 20B IPv4 header minus 20B TCP header = 1460B application payload",
+          "Ethernet headers are 40 bytes",
+          "Switches drop anything above 1460 bytes"
+        ],
+        correct: 1,
+        explainCorrect: "MSS excludes IP (20B) and TCP (20B) headers so the resulting IP packet fits cleanly inside 1500 bytes.",
+        explainWrong: "Ethernet adds 14B+4B outside the 1500B IP MTU.",
+        lessonRef: "Encapsulation, Decapsulation & Byte-Level MTU Math"
       },
       {
         level: "Advanced",
-        question: "As a packet traverses 4 routers between a laptop and a cloud server, how many times is its Layer 2 Ethernet header rewritten?",
-        options: ["0 times", "1 time", "5 times (once per hop)", "Only if NAT is enabled"],
+        question: "As a packet traverses 4 routers between a laptop and a cloud server, how many times is its Layer 2 Ethernet header rewritten and its IPv4 header checksum recalculated?",
+        options: [
+          "0 times",
+          "1 time",
+          "L2 rewritten 5 times (every link hop); IPv4 checksum recalculated 4 times (once at each router because TTL changes)",
+          "Only if NAT is enabled"
+        ],
         correct: 2,
-        explainCorrect: "Each link between adjacent L2/L3 hops is a new physical data-link hop: Laptop->R1, R1->R2, R2->R3, R3->R4, R4->Server = 5 L2 rewrites.",
+        explainCorrect: "5 link hops (Laptop->R1->R2->R3->R4->Server) rewrite L2 MACs, while each of the 4 routers decrements TTL and updates the IPv4 header checksum.",
         explainWrong: "Layer 2 MAC addresses only have local scope on a single broadcast segment.",
-        lessonRef: "Encapsulation & Decapsulation Step by Step"
+        lessonRef: "Lower Layers (L1 Physical, L2 Data Link, L3 Network)"
       }
     ]
   },
@@ -350,14 +452,14 @@ window.NetPortal.Modules.push(
     number: 4,
     title: "Ethernet & Switching",
     level: "Intermediate",
-    duration: "50 min",
-    summary: "Master Ethernet 802.3 frames, CAM/MAC tables, learning/forwarding/flooding, collision vs broadcast domains, VLANs, 802.1Q trunking, STP/RSTP loop prevention, LACP link aggregation, and Port Security.",
+    duration: "60 min",
+    summary: "Master Layer 2 engineering: IEEE 802.3 & 802.1Q frame anatomy, auto-negotiation, CAM/MAC learning & flooding, collision vs broadcast domains, VLANs, Inter-VLAN routing, STP/RSTP loop prevention, LACP, and Port Security.",
     labId: "switch_mac_vlan",
     keyTerms: [
-      { term: "CAM / MAC Table", def: "Switch memory mapping MAC address + VLAN ID -> Switch Port (ages out after ~300s)." },
-      { term: "802.1Q Trunk", def: "Link carrying multiple VLANs by inserting a 4-byte VLAN tag (12-bit VID) into Ethernet frames." },
-      { term: "STP / RSTP (802.1w)", def: "Blocks redundant switch paths logically to prevent Layer 2 broadcast storms while preserving failover." },
-      { term: "LACP (802.3ad)", def: "Bundles multiple physical switch links into one logical high-bandwidth Port-Channel with load balancing." }
+      { term: "CAM / MAC Table", def: "Switch hardware table mapping (MAC Address, VLAN ID) -> Port, aging out inactive entries after ~300s." },
+      { term: "802.1Q Tag (4 Bytes)", def: "TPID 0x8100 + 3-bit PCP QoS + 1-bit DEI + 12-bit VLAN ID (1-4094)." },
+      { term: "RSTP (802.1w)", def: "Rapid Spanning Tree converging L2 loop-free paths in <1-2s via Proposal/Agreement handshakes." },
+      { term: "LACP (802.3ad)", def: "Dynamic link aggregation bundling 2-8 physical links into one logical Port-Channel with per-flow hashing." }
     ],
     diagramSvg: `
       <svg viewBox="0 0 820 150" class="sim-svg">
@@ -384,7 +486,7 @@ window.NetPortal.Modules.push(
 
         <rect x="550" y="44" width="165" height="60" fill="rgba(168,85,247,0.18)" stroke="#a855f7"/>
         <text x="632" y="70" text-anchor="middle" fill="#c084fc" font-size="11" font-weight="700">Payload (IP Packet)</text>
-        <text x="632" y="88" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="monospace">46–1500 Bytes (MTU)</text>
+        <text x="632" y="88" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="monospace">46-1500 Bytes (MTU)</text>
 
         <rect x="715" y="44" width="85" height="60" fill="rgba(244,63,94,0.18)" stroke="#f43f5e"/>
         <text x="757" y="70" text-anchor="middle" fill="#fb7185" font-size="11" font-weight="700">FCS (CRC)</text>
@@ -393,53 +495,86 @@ window.NetPortal.Modules.push(
     `,
     concepts: [
       {
-        title: "Switch Operation: Learn, Forward, Flood & Domains",
-        analogy: "A smart receptionist writes down every caller's extension (Source MAC) as soon as they speak, so future calls for them go straight to their desk instead of paging the whole building.",
-        what: "Managed switches build a MAC Address Table by inspecting the Source MAC of every incoming frame. Forwarding uses the Destination MAC: known unicast goes out 1 port; unknown unicast, broadcast, and multicast flood out all other ports in that VLAN.",
-        why: "Every switch port is its own Collision Domain (especially at Full Duplex, zero collisions occur), eliminating the shared-wire contention of legacy hubs. However, all ports in the same VLAN still share one Broadcast Domain.",
-        how: "Managed switches support SNMP, VLANs, STP, LACP, QoS, and CLI/SSH, whereas unmanaged switches are plug-and-play. Layer 3 (Multilayer) switches combine hardware-accelerated L2 switching with L3 SVI routing on ASICs.",
-        realWorld: "Auto-negotiation (IEEE 802.3u/ab) exchanges link pulses so both sides agree on 1000Mbps Full Duplex. Never hardcode one side to 100/Full while leaving the other on Auto — the Auto side falls back to Half Duplex, causing late collisions!",
-        commonMistakes: "Assuming a Layer 2 switch isolates broadcasts by default. Without VLANs, a 48-port switch is still 1 big broadcast domain."
+        title: "IEEE 802.3 Ethernet Frame Structure & Speed/Duplex Negotiation",
+        analogy: "The Preamble+SFD is a metronome tapping 'ready, set, GO!' so the receiving NIC aligns its clock before reading the Destination MAC.",
+        what: "Ethernet II frames carry a 7-byte Preamble + 1-byte SFD (`10101011`), 6-byte Dst MAC, 6-byte Src MAC, optional 4-byte 802.1Q VLAN tag, 2-byte EtherType, 46-1500 byte payload (padded to 46B minimum so frames are at least 64B), and 4-byte CRC-32 FCS.",
+        why: "Auto-negotiation (IEEE 802.3u/ab) exchanges Fast Link Pulses (FLP) before link-up so both ends agree on the highest common speed (10/100/1000/10G) and Full Duplex.",
+        how: "If one side is hardcoded to `100/Full` (disabling FLP pulses) and the peer is left on `Auto`, IEEE parallel detection senses 100 Mbps clock energy and safely falls back to **Half Duplex**, causing severe late collisions!",
+        realWorld: "Always leave speed/duplex on `Auto` on both sides for 1000BASE-T/10GBASE-T (Gigabit Ethernet requires auto-negotiation for master/slave clock sync).",
+        commonMistakes: "Hardcoding `speed 100; duplex full` on a switch port while the server NIC stays on `Auto` - creates a one-way duplex mismatch.",
+        headerFields: [
+          { name: "Preamble+SFD", size: "8 Bytes", detail: "7B alternating 1010... clock sync + 1B Start Frame Delimiter (10101011) marking Byte 0 of Dst MAC." },
+          { name: "Dst MAC", size: "6 Bytes", detail: "Target hardware MAC (or FF:FF:FF:FF:FF:FF broadcast). Switch reads this first for forwarding lookup." },
+          { name: "Src MAC", size: "6 Bytes", detail: "Sender NIC MAC. Switch learns (Src MAC, VLAN) -> Ingress Port into CAM table." },
+          { name: "802.1Q Tag", size: "4 Bytes", detail: "Inserted on trunk links: TPID 0x8100 (2B) + 3b Priority (PCP) + 1b DEI + 12b VLAN ID (1-4094)." },
+          { name: "EtherType", size: "2 Bytes", detail: "0x0800=IPv4, 0x86DD=IPv6, 0x0806=ARP. Values <=1500 indicate legacy 802.3 Length." },
+          { name: "Payload", size: "46-1500B", detail: "Encapsulated IP/ARP packet. Zero-padded to 46B minimum so total frame >= 64 bytes." },
+          { name: "FCS", size: "4 Bytes", detail: "CRC-32 checksum over DstMAC..Payload. Corrupted frames are silently dropped by switch/NIC." }
+        ]
       },
       {
-        title: "VLANs, Access Ports, 802.1Q Trunks & Inter-VLAN Routing",
-        analogy: "VLANs slice one physical apartment building (switch) into separate soundproof floors using color-coded keycards (802.1Q tags) on the elevator (trunk link).",
-        what: "A Virtual LAN (VLAN) logically groups ports into separate Layer 2 broadcast domains. Access ports belong to one untagged VLAN for end devices. Trunk ports carry multiple VLANs between switches or routers using 4-byte IEEE 802.1Q tags.",
-        why: "Departments like Finance, Guest Wi-Fi, and Servers shouldn't share the same broadcast domain or direct L2 reachability for both security and performance.",
-        how: "On a Trunk, all VLANs get an 802.1Q tag (TPID 0x8100 + 12-bit VLAN ID 1–4094) EXCEPT the Native VLAN (default VLAN 1; best practice: change to an unused VLAN like 999). Inter-VLAN routing requires either a Router-on-a-Stick (subinterfaces) or L3 Switch SVIs.",
-        realWorld: "Enterprise standard: `switchport mode access; switchport access vlan 20` for HR PCs, and `switchport mode trunk; switchport trunk native vlan 999` on uplinks.",
-        commonMistakes: "Native VLAN mismatch between two switches causes CDP/syslog warnings and can leak traffic across VLANs (VLAN hopping risk)."
+        title: "Switch Operation: CAM Learning, Forwarding, Flooding & Domains",
+        analogy: "A switch is a smart phone operator who logs every caller's extension (Src MAC) as soon as they speak, routing future calls directly to that cubicle instead of paging the whole floor.",
+        what: "Switches build a Content Addressable Memory (CAM) table mapping `(MAC, VLAN) -> Port`. Unmanaged switches forward L2 frames plug-and-play; Managed switches add VLANs, RSTP, LACP, SNMP, and Port Security; Layer 3 switches add ASIC IP routing.",
+        why: "Every switch port is a separate **Collision Domain** (zero collisions in Full Duplex), whereas all ports in the same VLAN share one **Broadcast Domain**.",
+        how: "On frame arrival: (1) Validate FCS CRC; (2) Learn/refresh `(SrcMAC, VLAN) -> IngressPort` (default 300s aging); (3) Lookup `DstMAC` in CAM: if known on another port, unicast forward; if known on same ingress port, filter/drop; if unknown or broadcast (`FF:FF:FF:FF:FF:FF`), flood out all other forwarding ports in that VLAN.",
+        realWorld: "Store-and-Forward switches wait for the full frame to verify FCS before forwarding (stopping bad frames), while low-latency trading switches offer Cut-Through forwarding.",
+        commonMistakes: "Assuming a 48-port L2 switch separates broadcast traffic out of the box. Without VLANs, all 48 ports remain one single broadcast domain."
       },
       {
-        title: "STP/RSTP, LACP Link Aggregation & Port Security",
-        analogy: "STP locks the emergency spare bridge until the main bridge collapses, preventing cars from driving in endless circles. LACP merges 4 highway lanes into one wide 4-lane expressway.",
-        what: "Spanning Tree Protocol (STP 802.1D / Rapid STP 802.1w) prevents Layer 2 switching loops when redundant cables exist. LACP (802.3ad) bonds 2–8 links into one logical Port-Channel. Port Security limits allowed MAC addresses per access port.",
-        why: "Ethernet frames have NO TTL field! A physical loop causes broadcasts to multiply infinitely in milliseconds (Broadcast Storm), crashing the entire LAN.",
-        how: "STP elects one Root Bridge (lowest Bridge ID = Priority + MAC) and puts redundant loops into Blocking/Discarding state. RSTP converges in <1–2 seconds vs 30–50 seconds for legacy 802.1D. LACP negotiates bundles dynamically and load-balances flows via Src/Dst MAC/IP hashing.",
-        realWorld: "Best practice on user access ports: enable `spanning-tree portfast` + `bpduguard` so PCs come online instantly and rogue switches plugged into wall jacks get err-disabled.",
-        commonMistakes: "Forgetting BPDU Guard or plugging both ends of a patch cable into two access ports — instant L2 loop without STP."
+        title: "VLANs, Access/Trunk Ports, 802.1Q & Inter-VLAN Routing",
+        analogy: "VLANs slice one physical switch into multiple independent virtual switches; 802.1Q trunks put color-coded luggage tags on frames crossing between switches.",
+        what: "An Access port belongs to one untagged VLAN for endpoints. A Trunk port carries multiple VLANs simultaneously between switches/routers/APs by inserting 4-byte 802.1Q tags.",
+        why: "Separating Finance, HR, Guest Wi-Fi, and Servers into distinct VLANs shrinks broadcast domains and enforces Layer 3 security boundaries.",
+        how: "On an 802.1Q trunk, one VLAN is designated the **Native VLAN** and sent untagged (default VLAN 1; harden by moving Native VLAN to an unused ID like 999 and pruning allowed VLANs). Because VLANs are isolated L2 domains, Inter-VLAN traffic must cross a Layer 3 Router-on-a-Stick (subinterfaces `Gi0/0.10`, `Gi0/0.20`) or a Layer 3 Switch SVI (`interface Vlan10`).",
+        realWorld: "APs also use trunks: Corp-WiFi maps to tagged VLAN 10, Guest-WiFi maps to tagged VLAN 50, while AP management sits on Native/Untagged VLAN 70.",
+        commonMistakes: "Native VLAN mismatch between Switch A (Native 1) and Switch B (Native 10) leaks untagged frames across VLANs (VLAN hopping risk) and breaks CDP/DTP.",
+        table: {
+          headers: ["Inter-VLAN Method", "How It Works", "Pros & Cons"],
+          rows: [
+            ["Legacy Multi-NIC Router", "1 physical router cable per VLAN", "Simple, but wastes router ports; doesn't scale"],
+            ["Router-on-a-Stick (ROAS)", "1 Trunk cable with 802.1Q subinterfaces (Gi0/0.10, .20)", "Cheap, but all inter-VLAN traffic shares 1 cable (hairpin)"],
+            ["Layer 3 Switch SVIs", "Virtual `interface Vlan10/20` routed in ASIC hardware", "Wire-speed multi-Gbps; enterprise campus standard"]
+          ]
+        }
+      },
+      {
+        title: "STP/RSTP Loop Prevention, LACP & Port Security",
+        analogy: "STP locks the spare emergency bridge until the main bridge collapses so traffic never drives in infinite circles. LACP merges 4 narrow lanes into one 4-lane expressway.",
+        what: "Spanning Tree Protocol (STP 802.1D / Rapid STP 802.1w) logically blocks redundant L2 paths to prevent broadcast storms. LACP (802.3ad) bonds 2-8 links into one logical Port-Channel. Port Security restricts learned MACs per access port.",
+        why: "Ethernet frames lack a Layer 3 TTL! A physical loop causes a single ARP broadcast to multiply exponentially in milliseconds, maxing switch CPU at 100% and crashing the LAN.",
+        how: "RSTP elects one **Root Bridge** (lowest Bridge ID = Priority + MAC), picks one **Root Port** per non-root switch, one **Designated Port** per link, and puts redundant loops into **Alternate/Discarding** state. Port states simplify to `Discarding -> Learning -> Forwarding`, converging in <1-2s via Proposal/Agreement handshakes.",
+        realWorld: "Always enable `spanning-tree portfast` + `bpduguard` on user access ports (never on switch-to-switch trunks!) so laptops skip 30s delays while rogue switches plugged into wall jacks get err-disabled.",
+        commonMistakes: "Leaving STP Root Bridge priority at default `32768` everywhere - an old dusty access switch with the lowest MAC address accidentally becomes Root Bridge, dragging all campus traffic through 1G edge closets!",
+        techDeepDive: [
+          { label: "STP Root Bridge & Path Tie-Breakers", detail: "Lowest Bridge ID (Priority + Sys-ID-Ext + Base MAC) wins Root Bridge. Non-root switches pick Root Port via: (1) Lowest Root Path Cost (10G=2, 1G=4, 100M=19), (2) Lowest Sender Bridge ID, (3) Lowest Sender Port ID." },
+          { label: "Root Guard & Loop Guard", detail: "Root Guard prevents a downstream switch from claiming Root Bridge (`root-inconsistent`); Loop Guard prevents Alternate/Blocked ports from becoming Forwarding if unidirectional fiber cuts stop BPDUs." },
+          { label: "Port Security Violation Modes", detail: "Protect (drops unknown MACs silently), Restrict (drops + increments violation counter + sends Syslog/SNMP trap), Shutdown (default: puts port into err-disabled state immediately)." }
+        ],
+        cliTitle: "Enterprise Switch Access, Trunk, RSTP & LACP Configuration",
+        cliExample: "SW1(config)# spanning-tree mode rapid-pvst\nSW1(config)# interface range Gi1/0/1-20\nSW1(config-if-range)# switchport mode access\nSW1(config-if-range)# switchport access vlan 20\nSW1(config-if-range)# spanning-tree portfast\nSW1(config-if-range)# spanning-tree bpduguard enable\nSW1(config-if-range)# switchport port-security maximum 2\nSW1(config-if-range)# switchport port-security violation restrict\n\n! LACP 2x10G Trunk Uplink\nSW1(config)# interface range Te1/0/1-2\nSW1(config-if-range)# channel-group 1 mode active\nSW1(config)# interface Port-channel1\nSW1(config-if)# switchport mode trunk\nSW1(config-if)# switchport trunk native vlan 999\nSW1(config-if)# switchport trunk allowed vlan 10,20,30,60,70"
       }
     ],
     quiz: [
       {
         level: "Beginner",
-        question: "What does a switch do when it receives a unicast frame whose Destination MAC address is NOT yet in its MAC address table?",
+        question: "What does a switch do when it receives a unicast frame whose Destination MAC address is NOT yet in its MAC/CAM table?",
         options: [
           "Drops the frame and sends ICMP Unreachable",
-          "Floods the frame out all other ports in the same VLAN",
+          "Floods the frame out all other forwarding ports in the same VLAN",
           "Queries DNS for the MAC address",
           "Rewrites the Destination MAC to FF:FF:FF:FF:FF:FF"
         ],
         correct: 1,
         explainCorrect: "Unknown unicast frames are flooded out all other forwarding ports belonging to the source port's VLAN.",
-        explainWrong: "Switches don't send ICMP or query DNS; flooding preserves original destination MAC.",
-        lessonRef: "Switch Operation: Learn, Forward, Flood & Domains"
+        explainWrong: "Switches don't send ICMP or query DNS; flooding preserves the original destination MAC.",
+        lessonRef: "Switch Operation: CAM Learning, Forwarding, Flooding & Domains"
       },
       {
         level: "Intermediate",
         question: "Why does Ethernet require Spanning Tree Protocol (STP/RSTP) when redundant links exist between switches?",
         options: [
-          "Ethernet frames lack a TTL (Time-To-Live) field, so loops cause endless broadcast storms",
+          "Ethernet frames lack a TTL (Time-To-Live) field, so L2 loops cause endless broadcast storms and MAC table thrashing",
           "STP assigns IP addresses to switch ports",
           "Ethernet cannot run Full Duplex without STP",
           "STP encrypts 802.1Q trunk frames"
@@ -447,7 +582,7 @@ window.NetPortal.Modules.push(
         correct: 0,
         explainCorrect: "Unlike IP packets (which expire when TTL=0), Ethernet frames have no hop counter, so L2 loops replicate broadcasts until CPU and links saturate.",
         explainWrong: "DHCP assigns IPs; STP is strictly for loop-free L2 topology.",
-        lessonRef: "STP/RSTP, LACP Link Aggregation & Port Security"
+        lessonRef: "STP/RSTP Loop Prevention, LACP & Port Security"
       },
       {
         level: "Advanced",
@@ -459,9 +594,9 @@ window.NetPortal.Modules.push(
           "Traffic runs at 200 Mbps"
         ],
         correct: 1,
-        explainCorrect: "When Auto-Negotiation receives no FLP bursts from a hardcoded peer, IEEE 802.3 parallel detection detects speed (100 Mbps) and safely assumes Half Duplex, creating a duplex mismatch!",
-        explainWrong: "Link comes up, but severe late collisions and FCS errors cripple TCP throughput.",
-        lessonRef: "Switch Operation: Learn, Forward, Flood & Domains"
+        explainCorrect: "When Auto-Negotiation receives no FLP bursts from a hardcoded peer, IEEE 802.3 parallel detection detects 100 Mbps and assumes Half Duplex, creating a duplex mismatch!",
+        explainWrong: "The link comes up, but severe late collisions and FCS errors cripple TCP throughput.",
+        lessonRef: "IEEE 802.3 Ethernet Frame Structure & Speed/Duplex Negotiation"
       }
     ]
   }

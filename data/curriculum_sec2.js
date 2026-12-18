@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Section 2: HOW THE INTERNET WORKS — FROM YOUR DEVICE TO THE WORLD (6 Modules)
+   Section 2: HOW THE INTERNET WORKS - FROM YOUR DEVICE TO THE WORLD (6 Modules)
    ========================================================================== */
 window.NetPortal = window.NetPortal || {};
 window.NetPortal.Modules = window.NetPortal.Modules || [];
@@ -27,7 +27,7 @@ window.NetPortal.Modules.push(
         <text x="100" y="66" text-anchor="middle" fill="#60a5fa" font-size="12" font-weight="700">Tier-3 / Access ISP</text>
         <text x="100" y="88" text-anchor="middle" fill="currentColor" font-size="10.5">Homes &amp; Businesses</text>
         <text x="100" y="108" text-anchor="middle" fill="#94a3b8" font-size="10">FTTH / DOCSIS / 5G</text>
-        <text x="100" y="138" text-anchor="middle" fill="#fbbf24" font-size="10">Buys IP Transit ↑</text>
+        <text x="100" y="138" text-anchor="middle" fill="#fbbf24" font-size="10">Buys IP Transit ^</text>
 
         <rect x="220" y="42" width="175" height="140" rx="10" fill="rgba(6,182,212,0.12)" stroke="#06b6d4"/>
         <text x="307" y="66" text-anchor="middle" fill="#22d3ee" font-size="12" font-weight="700">Tier-2 Regional ISP &amp; IXP</text>
@@ -53,12 +53,12 @@ window.NetPortal.Modules.push(
     concepts: [
       {
         title: "A Decentralized Network of Networks (No Central Off Switch)",
-        analogy: "The Internet isn't one company's cloud — it's like the global postal and highway system where thousands of independent cities and carriers agree on addressing (IP) and handoff rules (BGP).",
+        analogy: "The Internet isn't one company's cloud - it's like the global postal and highway system where thousands of independent cities and carriers agree on addressing (IP) and handoff rules (BGP).",
         what: "The Internet is a global federation of ~75,000+ independent networks called Autonomous Systems (ASes) operated by ISPs, universities, enterprises, CDNs, and cloud hyperscalers.",
         why: "Born from 1969 ARPANET's goal of surviving partial infrastructure failures, decentralization lets any region route around severed cables without needing central permission.",
         how: "Tier-3 ISPs connect consumers (FTTH fiber, coax, 5G) and buy global reach ('Transit') from Tier-2/Tier-1 carriers. At Internet Exchange Points (IXPs like DE-CIX Frankfurt or LINX London), networks plug into massive Ethernet switch fabrics to exchange regional traffic directly ('Peering'), bypassing expensive long-haul transit.",
-        realWorld: "Over 98% of international Internet traffic crosses undersea fiber-optic cables (not satellites!). Satellites handle remote maritime/rural links, while subsea fiber provides terabits per second at ~60–150 ms latency.",
-        commonMistakes: "Thinking 'the cloud' lives in wireless radio waves — the cloud runs in massive power-hungry data centers connected by buried terrestrial and ocean-floor glass cables."
+        realWorld: "Over 98% of international Internet traffic crosses undersea fiber-optic cables (not satellites!). Satellites handle remote maritime/rural links, while subsea fiber provides terabits per second at ~60-150 ms latency.",
+        commonMistakes: "Thinking 'the cloud' lives in wireless radio waves - the cloud runs in massive power-hungry data centers connected by buried terrestrial and ocean-floor glass cables."
       }
     ],
     quiz: [
@@ -109,7 +109,7 @@ window.NetPortal.Modules.push(
     title: "What Happens When You Open a Website?",
     level: "Beginner",
     duration: "50 min",
-    summary: "Trace the exact, technically accurate end-to-end journey of typing https://www.example.com — from URL parsing, caches, DNS, ARP/NDP, NAT, BGP, TCP, and TLS 1.3 to HTTP/2 and browser DOM rendering.",
+    summary: "Trace the exact, technically accurate end-to-end journey of typing https://www.example.com - from URL parsing, caches, DNS, ARP/NDP, NAT, BGP, TCP, and TLS 1.3 to HTTP/2 and browser DOM rendering.",
     labId: "website_journey",
     keyTerms: [
       { term: "HSTS Preload", def: "Browser policy forcing HTTPS immediately before sending a single cleartext HTTP packet." },
@@ -153,7 +153,7 @@ window.NetPortal.Modules.push(
         title: "Step-by-Step Dependencies & Ordering (With Real Nuances)",
         analogy: "Think of calling a business: First check your speed-dial (caches); if missing, look up the number (DNS); walk out your front door using your hallway key (ARP for Gateway); establish a secure line (TCP + TLS); THEN ask for the document (HTTP GET).",
         what: "Opening `https://www.example.com` triggers a precise chain across Browser, OS Kernel, Local LAN, Home/Enterprise Router, ISP, Internet Backbone, and Destination Data Center.",
-        why: "Understanding exact ordering prevents classic mistakes — like assuming HTTP happens before TLS, or forgetting that cached DNS/ARP skips steps on repeat visits!",
+        why: "Understanding exact ordering prevents classic mistakes - like assuming HTTP happens before TLS, or forgetting that cached DNS/ARP skips steps on repeat visits!",
         how: "Key accuracy notes: (1) If the browser or OS already cached DNS and ARP, steps 2 & 3 are skipped! (2) With HTTP/3 (QUIC), TLS 1.3 is integrated directly into the QUIC UDP handshake (1-RTT or 0-RTT). (3) Modern browsers open Happy Eyeballs (RFC 8305) racing IPv6 (AAAA) and IPv4 (A) concurrently to pick whichever connects fastest.",
         realWorld: "Press `F12 -> Network -> Timing` in any browser to see these exact phases measured in milliseconds: `DNS Lookup`, `Initial Connection (TCP)`, `SSL (TLS)`, `TTFB (Waiting)`, `Content Download`.",
         commonMistakes: "Thinking the browser sends `GET /` inside the TCP `SYN` packet, or that ARP resolves `www.example.com`'s remote MAC address (ARP ONLY resolves the local Default Gateway's MAC!)."
@@ -245,8 +245,8 @@ window.NetPortal.Modules.push(
         what: "DNS is a distributed, hierarchical database converting human hostnames into IP addresses, mail servers, and verification metadata.",
         why: "A single central `hosts.txt` file could never keep up with billions of websites changing IPs every minute across CDNs and clouds.",
         how: "Every record carries a TTL (e.g., 300s = 5 min). Lowering TTL before a server migration ensures users switch quickly without waiting 24 hours for stale caches to expire. Traditional DNS uses unencrypted UDP/53 (plus TCP/53 for large DNSSEC responses/zone transfers); **DoT** (TCP/853) and **DoH** (TCP/443) wrap queries in TLS privacy.",
-        realWorld: "Use `dig +trace www.example.com` in Linux/macOS to watch the exact live delegation path from Root `.` down to the Authoritative nameserver!",
-        commonMistakes: "Forgetting to lower DNS TTL from 86400s (24h) to 60s BEFORE migrating a production website IP — half your customers stay stuck hitting the old server for a full day!",
+        realWorld: "Use `Resolve-DnsName www.example.com` in Windows PowerShell (or `nslookup -debug www.example.com` in CMD) to inspect live DNS records, TTL countdowns, and authoritative responses!",
+        commonMistakes: "Forgetting to lower DNS TTL from 86400s (24h) to 60s BEFORE migrating a production website IP - half your customers stay stuck hitting the old server for a full day!",
         table: {
           headers: ["Record", "Purpose", "Real-World Example"],
           rows: [
@@ -323,7 +323,7 @@ window.NetPortal.Modules.push(
         <rect x="305" y="45" width="210" height="86" rx="8" fill="rgba(249,115,22,0.12)" stroke="#f97316"/>
         <text x="410" y="70" text-anchor="middle" fill="#fb923c" font-size="12" font-weight="700">BGP Path Selection</text>
         <text x="410" y="92" text-anchor="middle" fill="currentColor" font-size="10.5">1. Local Pref (Business Policy)</text>
-        <text x="410" y="110" text-anchor="middle" fill="#94a3b8" font-size="10">2. Shortest AS_PATH • 3. MED</text>
+        <text x="410" y="110" text-anchor="middle" fill="#94a3b8" font-size="10">2. Shortest AS_PATH | 3. MED</text>
 
         <rect x="570" y="45" width="220" height="86" rx="8" fill="rgba(16,185,129,0.12)" stroke="#10b981"/>
         <text x="680" y="70" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">Global Anycast Edge</text>
@@ -336,12 +336,12 @@ window.NetPortal.Modules.push(
     concepts: [
       {
         title: "How BGP Ties the Global Internet Together",
-        analogy: "Think of BGP as international airline alliances: airlines don't pick routes solely by straight-line miles — they obey bilateral agreements (Peering), paid tickets (Transit), and avoid banned airspace (Routing Policies).",
+        analogy: "Think of BGP as international airline alliances: airlines don't pick routes solely by straight-line miles - they obey bilateral agreements (Peering), paid tickets (Transit), and avoid banned airspace (Routing Policies).",
         what: "Internet routers maintain the Default-Free Zone (DFZ) of ~950,000+ IPv4 and ~200,000+ IPv6 prefixes exchanged over BGP-4.",
         why: "No single ISP owns the whole Internet, and traffic flows follow business contracts (`customer -> peer -> provider` Gao-Rexford rules) rather than raw OSPF link speeds.",
         how: "On the public DFZ, ISPs filter IPv4 prefixes more specific than `/24` (and IPv6 more specific than `/48`) to prevent table explosion. **Anycast** lets DNS roots and CDNs (like `1.1.1.1` or `8.8.8.8`) announce the same prefix from 300+ cities so BGP sends each user to the topologically closest POP.",
         realWorld: "Without RPKI route validation, a typo in one ISP's BGP config can accidentally leak `AS_PATH` routes and hijack global traffic (BGP Route Leak/Hijack).",
-        commonMistakes: "Trying to announce a `/25` or `/28` to the public Internet — Tier-1 ISPs drop anything smaller than `/24` for IPv4!"
+        commonMistakes: "Trying to announce a `/25` or `/28` to the public Internet - Tier-1 ISPs drop anything smaller than `/24` for IPv4!"
       }
     ],
     quiz: [
@@ -356,7 +356,7 @@ window.NetPortal.Modules.push(
       },
       {
         level: "Intermediate",
-        question: "How does DNS resolver `1.1.1.1` answer users in Tokyo, London, and São Paulo in <10 ms using the exact same IP address?",
+        question: "How does DNS resolver `1.1.1.1` answer users in Tokyo, London, and Sao Paulo in <10 ms using the exact same IP address?",
         options: [
           "One giant server in New York uses faster light",
           "Anycast BGP announces 1.1.1.0/24 simultaneously from 300+ global cities, routing users to the nearest POP",
@@ -390,34 +390,34 @@ window.NetPortal.Modules.push(
     summary: "Learn how glass strands transmit terabits via light pulses: Total Internal Reflection, Single-Mode vs Multimode, SFP/QSFP transceivers, DWDM multiplexing, submarine repeaters, and speed-of-light latency limits.",
     labId: "fiber_internet",
     keyTerms: [
-      { term: "Single-Mode Fiber (SMF)", def: "9 µm glass core carrying 1 laser mode for up to 80–120+ km (yellow jacket, 1310nm/1550nm)." },
-      { term: "Multimode Fiber (MMF)", def: "50/62.5 µm core for short data-center/building runs <300–550m (aqua/orange jacket, 850nm)." },
-      { term: "DWDM", def: "Dense Wavelength Division Multiplexing — sending 96+ distinct infrared laser colors simultaneously down one fiber." },
-      { term: "Speed in Glass", def: "Light slows down by silica's refractive index (~1.47): ~204,000 km/s (~4.9 µs per km)." }
+      { term: "Single-Mode Fiber (SMF)", def: "9 um glass core carrying 1 laser mode for up to 80-120+ km (yellow jacket, 1310nm/1550nm)." },
+      { term: "Multimode Fiber (MMF)", def: "50/62.5 um core for short data-center/building runs <300-550m (aqua/orange jacket, 850nm)." },
+      { term: "DWDM", def: "Dense Wavelength Division Multiplexing - sending 96+ distinct infrared laser colors simultaneously down one fiber." },
+      { term: "Speed in Glass", def: "Light slows down by silica's refractive index (~1.47): ~204,000 km/s (~4.9 us per km)." }
     ],
     diagramSvg: `
       <svg viewBox="0 0 820 150" class="sim-svg">
         <text x="410" y="22" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="800">Total Internal Reflection Inside Single-Mode vs Multimode Fiber</text>
         <rect x="30" y="42" width="365" height="86" rx="8" fill="rgba(234,179,8,0.1)" stroke="#eab308"/>
-        <text x="212" y="64" text-anchor="middle" fill="#facc15" font-size="12" font-weight="700">Single-Mode (SMF 9µm Core) — Long Haul</text>
+        <text x="212" y="64" text-anchor="middle" fill="#facc15" font-size="12" font-weight="700">Single-Mode (SMF 9um Core) - Long Haul</text>
         <line x1="55" y1="90" x2="370" y2="90" stroke="#f43f5e" stroke-width="3"/>
-        <text x="212" y="114" text-anchor="middle" fill="#94a3b8" font-size="10.5">1310/1550nm Laser • Low Dispersion • 10–100+ km</text>
+        <text x="212" y="114" text-anchor="middle" fill="#94a3b8" font-size="10.5">1310/1550nm Laser | Low Dispersion | 10-100+ km</text>
 
         <rect x="425" y="42" width="365" height="86" rx="8" fill="rgba(6,182,212,0.1)" stroke="#06b6d4"/>
-        <text x="607" y="64" text-anchor="middle" fill="#22d3ee" font-size="12" font-weight="700">Multimode (MMF OM3/OM4 50µm) — Short Reach</text>
+        <text x="607" y="64" text-anchor="middle" fill="#22d3ee" font-size="12" font-weight="700">Multimode (MMF OM3/OM4 50um) - Short Reach</text>
         <polyline points="450,100 500,78 550,100 600,78 650,100 700,78 750,100" fill="none" stroke="#22d3ee" stroke-width="2.2"/>
-        <text x="607" y="114" text-anchor="middle" fill="#94a3b8" font-size="10.5">850nm VCSEL • Modal Dispersion • Data Center (&lt;400m)</text>
+        <text x="607" y="114" text-anchor="middle" fill="#94a3b8" font-size="10.5">850nm VCSEL | Modal Dispersion | Data Center (&lt;400m)</text>
       </svg>
     `,
     concepts: [
       {
         title: "Light Physics, Fiber Types, DWDM & Physical Latency",
-        analogy: "Fiber optics is like shining a laser down a curved mirrored hallway — the glass cladding bounces light cleanly inside the core via Total Internal Reflection without leaking out.",
+        analogy: "Fiber optics is like shining a laser down a curved mirrored hallway - the glass cladding bounces light cleanly inside the core via Total Internal Reflection without leaking out.",
         what: "Optical transceivers (SFP+, SFP28, QSFP28, QSFP-DD) convert switch electrical signals into modulated infrared light pulses over either Single-Mode (SMF) or Multimode (MMF) fiber.",
         why: "Copper Cat6a maxes out around 100 meters at 10 Gbps and suffers electromagnetic interference (EMI); glass fiber carries 400G/800G+ immune to lightning/EMI for kilometers.",
-        how: "SMF's tiny 9µm core prevents light rays from bouncing at different angles (modal dispersion), enabling 80+ km spans and DWDM multiplexing of 96+ laser wavelengths on one strand. On submarine cables, EDFA repeaters boost light every ~60 km using rare-earth Erbium amplification pumped by lasers.",
-        realWorld: "Latency floor calculation: New York to London (~5,570 km great-circle, ~6,300 km real cable path) at 204,000 km/s = `6300 / 204000 ≈ 31 ms` one-way (~62–68 ms RTT minimum physically possible over glass!).",
-        commonMistakes: "Plugging an 850nm Multimode (`SR`) optic into a Single-Mode fiber cable (or forgetting to swap TX/RX polarity on duplex LC patch cords) — zero link light!"
+        how: "SMF's tiny 9um core prevents light rays from bouncing at different angles (modal dispersion), enabling 80+ km spans and DWDM multiplexing of 96+ laser wavelengths on one strand. On submarine cables, EDFA repeaters boost light every ~60 km using rare-earth Erbium amplification pumped by lasers.",
+        realWorld: "Latency floor calculation: New York to London (~5,570 km great-circle, ~6,300 km real cable path) at 204,000 km/s = `6300 / 204000 ~ 31 ms` one-way (~62-68 ms RTT minimum physically possible over glass!).",
+        commonMistakes: "Plugging an 850nm Multimode (`SR`) optic into a Single-Mode fiber cable (or forgetting to swap TX/RX polarity on duplex LC patch cords) - zero link light!"
       }
     ],
     quiz: [
@@ -426,8 +426,8 @@ window.NetPortal.Modules.push(
         question: "Which fiber type uses a tiny 9-micron core and is standard for campus-to-campus, ISP metro, and submarine long-distance links?",
         options: ["Multimode OM1", "Single-Mode Fiber (SMF)", "Cat5e UTP", "Coaxial RG-6"],
         correct: 1,
-        explainCorrect: "Single-Mode Fiber (9µm core) eliminates modal dispersion, supporting tens of kilometers and DWDM.",
-        explainWrong: "Multimode (50/62.5µm) is limited to a few hundred meters inside buildings/data centers.",
+        explainCorrect: "Single-Mode Fiber (9um core) eliminates modal dispersion, supporting tens of kilometers and DWDM.",
+        explainWrong: "Multimode (50/62.5um) is limited to a few hundred meters inside buildings/data centers.",
         lessonRef: "Light Physics, Fiber Types, DWDM & Physical Latency"
       },
       {
@@ -435,13 +435,13 @@ window.NetPortal.Modules.push(
         question: "What technology allows carriers to multiply a single fiber strand's capacity to 30+ Tbps by sending 96+ separate laser colors simultaneously?",
         options: ["CSMA/CD", "DWDM (Dense Wavelength Division Multiplexing)", "Spanning Tree", "ARP"],
         correct: 1,
-        explainCorrect: "DWDM assigns independent data streams to slightly different infrared wavelengths (C-band ~1530–1565 nm) inside one glass strand.",
+        explainCorrect: "DWDM assigns independent data streams to slightly different infrared wavelengths (C-band ~1530-1565 nm) inside one glass strand.",
         explainWrong: "The other options are Layer 2 Ethernet/LAN protocols.",
         lessonRef: "Light Physics, Fiber Types, DWDM & Physical Latency"
       },
       {
         level: "Advanced",
-        question: "Why is ~60–65 ms roughly the hard physical lower bound for round-trip ping between New York and London over transatlantic fiber?",
+        question: "Why is ~60-65 ms roughly the hard physical lower bound for round-trip ping between New York and London over transatlantic fiber?",
         options: [
           "BGP adds 50 ms per router",
           "Light travels at ~204,000 km/s in silica glass (refractive index ~1.47), imposing ~30+ ms one-way propagation delay",
@@ -504,7 +504,7 @@ window.NetPortal.Modules.push(
         why: "If 100,000 concurrent users hit one web server directly without caching or load balancing, CPU, TLS handshakes, and database locks collapse instantly.",
         how: "HTTP is stateless, so apps use `HttpOnly; Secure; SameSite` cookies or signed JWT tokens to track sessions. When `GET /api/orders` hits an L7 Reverse Proxy, it inspects URL paths/headers, checks health of backend nodes, forwards over persistent keep-alive connections, and returns `200 OK` JSON (or `502 Bad Gateway` if backend is crashed!). For live push updates (stock tickers, chat), `HTTP 101 Switching Protocols` upgrades to **WebSockets**.",
         realWorld: "HTTP status triage: `401/403` = auth/permission issue; `404` = wrong path; `502/504` = Load Balancer couldn't reach or timed out waiting on backend App Server!",
-        commonMistakes: "Enabling sticky sessions unnecessarily or forgetting `X-Forwarded-For` headers behind a Reverse Proxy/LB — causing backend logs and rate-limiters to see the Load Balancer's internal IP instead of the real user IP!"
+        commonMistakes: "Enabling sticky sessions unnecessarily or forgetting `X-Forwarded-For` headers behind a Reverse Proxy/LB - causing backend logs and rate-limiters to see the Load Balancer's internal IP instead of the real user IP!"
       }
     ],
     quiz: [
